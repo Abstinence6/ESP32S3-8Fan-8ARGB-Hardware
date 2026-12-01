@@ -1,6 +1,6 @@
 # N16R8 DC-unlocked candidate — historical release handoff
 
-> This records an older seven-channel firmware artifact and its hashes. The current standard N16R8 image enables eight channels using GPIO11/8/17. See [current N16R8 instructions](N16R8_NATIVE_USB_WORKING.md).
+> This records an older seven-channel firmware artifact and its hashes. The current standard N16R8 image enables eight channels using GPIO11/8/17. See [current N16R8 instructions](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/blob/3f2ec598be1e832601decf4e3de2f78e218c3cfb/docs/N16R8_NATIVE_USB_WORKING.md).
 
 ## Status and limits
 

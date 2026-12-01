@@ -59,7 +59,7 @@ SchLib/PcbLib/IntLib за наявності, моделі STEP та інші з
 
 ## 2. Імпорт
 
-[Hardware - import current Altium](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/actions/workflows/hardware-import.yml)
+[Hardware - import current Altium](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB-Hardware/actions/workflows/hardware-import.yml)
 запускається на зміну altium-current у main, або вручну (Run workflow).
 Якщо import.json відсутній, автоматичний запуск нічого не конвертує.
 
@@ -85,7 +85,7 @@ SchLib/PcbLib/IntLib за наявності, моделі STEP та інші з
 
 ## 3. Перевірка і перегляд з телефона
 
-[Hardware - KiCad review and web preview](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/actions/workflows/hardware-review.yml)
+[Hardware - KiCad review and web preview](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB-Hardware/actions/workflows/hardware-review.yml)
 запускається при змінах нативної плати або актуальних джерел Altium. Виконує ERC, DRC з перевіркою
 відповідності схемі, експорт схеми PDF/SVG, PCB SVG, 3D-рендерів
 зверху/знизу, BOM, netlist і STEP. Звіти залишаються доступними

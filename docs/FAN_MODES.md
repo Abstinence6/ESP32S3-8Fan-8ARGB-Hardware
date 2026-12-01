@@ -43,7 +43,7 @@ then reported to the app; there is no separate fan-frequency test-range clamp. S
 default to 250 Hz; N16R8 DC builds default to 1000 Hz. This setting does not
 unlock a DC-locked build. Changing frequency invalidates RPM calibration and
 PID; recalibrate at the chosen frequency. See the
-[runtime frequency protocol](PROTOCOL.md#runtime-fan-pwm-frequency).
+[runtime frequency protocol](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/blob/3f2ec598be1e832601decf4e3de2f78e218c3cfb/docs/PROTOCOL.md#runtime-fan-pwm-frequency).
 
 ## Feedback rules
 
@@ -57,4 +57,4 @@ PID; recalibrate at the chosen frequency. See the
 - A missing PC/MQTT temperature still forces 100% demand after 10 s in every
   firmware mode. At reset, only correctly designed hardware can deliver power.
 
-See [PCB_NEXT.md](PCB_NEXT.md), [MQTT.md](MQTT.md).
+See [PCB_NEXT.md](PCB_NEXT.md), [MQTT.md](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/blob/3f2ec598be1e832601decf4e3de2f78e218c3cfb/docs/MQTT.md).

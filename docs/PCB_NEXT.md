@@ -24,4 +24,4 @@ Four-wire fan PWM routing, the DC/PWM jumper and I/O expander are eliminated.
 - Optional: channel current sensing/driver fault outputs for 2-pin stall
   diagnostics, onboard safety temperature sensing independent of Windows/MQTT.
 
-See [FAN_MODES.md](FAN_MODES.md), [MQTT.md](MQTT.md).
+See [FAN_MODES.md](FAN_MODES.md), [MQTT.md](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/blob/3f2ec598be1e832601decf4e3de2f78e218c3cfb/docs/MQTT.md).
