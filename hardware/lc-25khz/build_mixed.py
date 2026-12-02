@@ -207,6 +207,170 @@ def at_coords(expr):
     return pos(match[1])
 
 
+# Each row is dx from the channel's legacy fan header, board y, and KiCad
+# angle. Each bank is a translation (not a mirror), on a 24.2 mm pitch.
+DC_LAYOUT = """
+J1      0     135.0536  -90
+J2     12.1   135.0536    0
+L1     11.8   125.55    -90
+C2     -0.25  126.55      0
+JP1     0     132.19      0
+R15    13     131.1     180
+R1      6.45  116.1       0
+SJ1     7.1   117.75      0
+Q1     13.5   121.5       0
+D1     13.25  126.7     180
+C7      7.25  125.8      90
+U2      6.4   118.9     180
+R4      9.25  115.5     180
+C4      4     115.75      0
+C5      3.25  122.25      0
+Q2      0     118.8       0
+R2     -5     116.1      90
+R3     -3.5   119.75      0
+R5     -0.75  124.75      0
+R14     7.9   121.97      0
+D2      3.7   126.1      90
+D5     -1.75  129         0
+C6      6.5   132.75      0
+C1      3.5   130.5      90
+U1     -5     125        90
+C3     -4.25  132.25      0
+R7     -4     122         0
+Q4     15.75  116.4      90
+R8     15.9   112.75     90
+R9      3     118.75     90
+R6     -0.5   122         0
+Q3      1.8   111.4     180
+R10    -2.75  115.75     90
+R11    -3.5   108         0
+R12    -3.75  111        90
+R13     0.5   115.25      0
+D3     -1.25  111.4      90
+D4      1     107.75      0
+"""
+PWM_LAYOUT = """
+J1      0      80.2036   90
+J2     12.1    80.2036  180
+C1      0      83.2       0
+R1     12.1    83.6       0
+SJ1    12.1    85.45      0
+Q3      2.5    86.5       0
+R6     -2.7    90.5       0
+R10     6.6    86.5       0
+R11    -1      86.5       0
+R12     2.5    91         0
+R13     6.1    89.25      0
+D3      0      93.4       0
+D4      7      92.8      90
+"""
+
+
+def footprint_pose(item):
+    fields = dict(children(item))
+    x, y, *angle = at_coords(fields["at"])
+    return x, y, (angle[0] if angle else Decimal(0)), field(fields["layer"], "layer")[0]
+
+
+def move_footprint(item, x, y, angle, *, flip=False, fab_ref=True):
+    """Set an absolute pose, preserving all local lengths and numbered nets.
+
+    KiCad stores nested pad/text angles in board coordinates. A side change
+    mirrors local Y and swaps layers; only the two approved model-less SMD
+    footprints are flipped here. Never transform an embedded model or rule area.
+    """
+    _, _, old_angle, side = footprint_pose(item)
+    new_side = {"B": "F", "F": "B"}[side] if flip else side
+    changes = {}
+    for kind, expr in children(item):
+        new = expr
+        if kind == "at":
+            new = f'(at {x} {y} {angle})'
+        if flip:
+            if kind in {"pad", "fp_line", "property", "fp_text", "layer"}:
+                new = new.replace(f'"{side}.', f'"{new_side}.')
+                new = re.sub(r'\((start|end) ([-.\d]+) ([-.\d]+)\)',
+                             lambda m: f'({m[1]} {m[2]} {-Decimal(m[3])})', new)
+                if '(effects' in new:
+                    if side == 'B':
+                        new = re.sub(r'\(justify mirror\)| mirror(?=\))', '', new)
+                    elif '(justify' in new:
+                        new = re.sub(r'\(justify([^)]*)\)', r'(justify\1 mirror)', new)
+                    else:
+                        new = re.sub(r'(\(effects\b.*?)(\)\s*(?:\(uuid|\)$))',
+                                     r'\1 (justify mirror)\2', new, count=1, flags=re.S)
+            require(kind not in {"model", "zone", "embedded_files", "fp_arc", "fp_poly", "fp_rect", "fp_circle"},
+                    f"Unsupported geometry for side change: {kind}")
+        if kind in {"pad", "property", "fp_text"}:
+            def local_at(match):
+                u, v, *a = pos(match[1])
+                offset = (a[0] if a else 0) - old_angle
+                return f'(at {u} {-v if flip else v} {(angle + (-offset if flip else offset)) % 360})'
+            if flip or angle != old_angle:
+                new = re.sub(r'\(at ([^)]+)\)', local_at, new, count=1)
+            if kind == "property" and field(expr, "property") == "Reference" and fab_ref:
+                new = re.sub(r'\(at [^)]+\)', '(at 0 0 0)', new, count=1)
+                new = re.sub(r'\(layer "[FB]\.\w+"\)', f'(layer "{new_side}.Fab")', new, count=1)
+        if new != expr:
+            changes[expr] = new
+    # Substitution is over immediate, exact children (not a global regex on
+    # nested pad geometry, UUIDs, model payloads or properties of other parts).
+    for expr, new in changes.items():
+        item = replace_once(item, expr, new)
+    return item
+
+
+def apply_placement(board, baseline):
+    poses = {}
+    for group, table in ((DC_PWM, DC_LAYOUT), (PWM_ONLY, PWM_LAYOUT)):
+        entries = [row.split() for row in table.strip().splitlines()]
+        require(len(entries) == len({ref for ref, *_ in entries}), f"Duplicate placement row in FAN{group}")
+        for ch in group:
+            require({r for r in baseline if r.startswith(ch)} == {ch + ref for ref, *_ in entries},
+                    f"Placement template does not cover FAN{ch}")
+            origin, *_ = footprint_pose(baseline[ch + "J1"])
+            for ref, dx, y, a in entries:
+                poses[ch + ref] = (origin + Decimal(dx), Decimal(y), Decimal(a))
+    poses.update({"J3": pos("192.0011 114.4036 90"), BUFFER: pos("142.4511 89.35 0"),
+                  DECOUPLER: pos("146.2 85.35 0")})
+    for ref, (x, y, a) in poses.items():
+        old = baseline[ref]
+        if (x, y, a) == footprint_pose(old)[:3] and ref[1:] in {"J1", "J2"}:
+            continue
+        new = move_footprint(old, x, y, a, flip=ref[0] in DC_PWM and ref[1:] in {"C2", "R15"},
+                             fab_ref=ref not in SHARED_PARTS)
+        if ref == BUFFER:
+            reference = next(g for kind, g in children(new) if kind == "property" and field(g, "property") == "Reference")
+            new = replace_once(new, reference, re.sub(r'\(at [^)]+\)', '(at -5.25 0 0)', reference, count=1))
+        require(pads(new) == pads(old), f"Placement changed numbered nets of {ref}")
+        board = replace_once(board, old, new)
+
+    for kind, g in children(board):
+        if kind != "gr_text":
+            continue
+        label = field(g, "gr_text")
+        new = g
+        if match := re.fullmatch(r"CH ([1-8])", label):
+            ch = match[1]
+            front = '(layer "F.SilkS")' in g
+            dx, y = {(True, True): ("5.95", "133.4"), (False, True): ("0", "104.75"),
+                     (True, False): ("3", "84.55"), (False, False): ("14.5", "96.5")}[front, ch in DC_PWM]
+            x = poses[ch + "J1"][0] + Decimal(dx)
+            new = g.replace(f'"{label}"', f'"FAN{ch}"', 1)
+            new = re.sub(r'\(at [^)]+\)', f'(at {x} {y} 0)', new, count=1)
+        elif label == "1-8SJ1 UNDER U2":
+            new = g.replace(label, "SJ1 IS LOCAL TO EACH FAN CHANNEL")
+        elif label == "TEMP IN":
+            new = re.sub(r'\(at [^)]+\)', '(at 187.75 113.9 90)', g, count=1)
+            new = new.replace('"TEMP IN"', '"TEMP"').replace('\t\t\t(justify left bottom)\n', '')
+            new = new.replace('(size 0.9 0.9)', '(size 0.85 0.85)')
+        elif label in {"TEMP", "4.7k", "100n", "220k", "330k"} and '(layer "F.SilkS")' in g:
+            new = g.replace('(layer "F.SilkS")', '(layer "Dwgs.User")', 1)
+        if new != g:
+            board = replace_once(board, g, new)
+    return board
+
+
 def pin_locations(symbols, libraries):
     pins = {}
     for ref, symbol in symbols.items():
@@ -423,6 +587,8 @@ def source(name):
 
 def build(netlists):
     board, before, after, before_pads, after_pads, removed = make_board(source(SOURCE_BOARD))
+    board = apply_placement(board, footprints(board))
+    placed = footprints(board)
     original_sheet = source(SOURCE_SCH)
     dc, pwm = make_dc_sheet(original_sheet), make_pwm_sheet(original_sheet)
     dc_nets, pwm_nets = map(schematic_channel, (dc, pwm))
@@ -460,8 +626,9 @@ def build(netlists):
         "shared_pwm_replacement": {
             "removed_footprints": [ch + ref for ch in PWM_ONLY for ref in PWM_STAGE],
             "added_footprints": {ref: {"value": value, "footprint": fp, "side": "F.Cu",
-                                       "position_mm": list(map(float, xy.split())), "pad_nets": dict(after_pads[ref])}
-                                 for ref, (value, fp, xy) in SHARED_PARTS.items()},
+                                       "position_mm": list(map(float, footprint_pose(placed[ref])[:2])),
+                                       "pad_nets": dict(after_pads[ref])}
+                                 for ref, (value, fp, _) in SHARED_PARTS.items()},
             "datasheet": DATASHEET,
         },
         "removed_named_nets": [ch + net for ch in PWM_ONLY for net in DELETED_NETS],
@@ -472,8 +639,8 @@ def build(netlists):
             DC_SCH + ".kicad_sch": {"representative_of": [1, 2, 3, 4]},
             PWM_SCH + ".kicad_sch": {"physical_channels": [5, 6, 7, 8], "shared_refs": list(SHARED_PARTS)},
         },
-        "checks": ["All retained footprint bytes preserved except the four J1 pad 2 net fields",
-                   "All non-footprint objects preserved except two draft captions; Edge.Cuts unchanged",
+        "checks": ["Placement overlays the audited prior mixed circuit without changing pad nets",
+                   "Two translation templates; outline and all non-placement board objects unchanged",
                    "All eight channel pad/net maps and the two shared parts match the scoped native schematics",
                    "PWM inputs retain the original MCU and R6 endpoints; outputs connect only to matching J1.4 pads",
                    "No tracks, vias, arcs or zones; no root schematic or hardware qualification"],

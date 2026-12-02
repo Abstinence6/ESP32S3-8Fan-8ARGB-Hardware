@@ -36,6 +36,8 @@ jobs:
             kicad-cli pcb drc --format json -o /out/drc.json /lc/NotOnlyFans.kicad_pcb
             kicad-cli sch export svg -o /out/schematic/ /lc/FanARGB_Channel_LC.kicad_sch
             kicad-cli pcb drc --format json -o /out/mixed-drc.json /lc/mixed-4x4/NotOnlyFans.kicad_pcb
+            kicad-cli pcb export svg --mode-single --fit-page-to-board --layers F.Cu,F.Silkscreen,F.Fab,Edge.Cuts -o /out/mixed-front.svg /lc/mixed-4x4/NotOnlyFans.kicad_pcb
+            kicad-cli pcb export svg --mode-single --fit-page-to-board --mirror --layers B.Cu,B.Silkscreen,B.Fab,Edge.Cuts -o /out/mixed-back.svg /lc/mixed-4x4/NotOnlyFans.kicad_pcb
             for name in FanARGB_Channel_DC_PWM FanARGB_Channel_PWM_Only; do
               kicad-cli sch export netlist --format kicadxml -o /out/"$name".xml /lc/mixed-4x4/"$name".kicad_sch
               kicad-cli sch export svg -o /out/mixed-schematic/ /lc/mixed-4x4/"$name".kicad_sch
@@ -44,11 +46,15 @@ jobs:
           test -s checks/channel.xml
           test -s checks/drc.json
           test -s checks/mixed-drc.json
+          test -s checks/mixed-front.svg
+          test -s checks/mixed-back.svg
           test -s checks/FanARGB_Channel_DC_PWM.xml
           test -s checks/FanARGB_Channel_PWM_Only.xml
           python3 hardware/lc-25khz/build_mixed.py --check --netlists \
             checks/FanARGB_Channel_DC_PWM.xml checks/FanARGB_Channel_PWM_Only.xml
-          echo "Native parsing and independent XML parity for FAN1–4, FAN5–8, and shared U7/C11 only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s hardware/lc-25khz -v
+          python3 hardware/lc-25khz/check_mixed_placement.py > checks/mixed-placement.json
+          echo "Native board, front/back SVG, coarse placement check, and independent XML parity for FAN1–4, FAN5–8, and shared U7/C11; no routing or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -153,8 +153,8 @@
         "footprint": "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
         "side": "F.Cu",
         "position_mm": [
-          166.5,
-          87.0
+          142.4511,
+          89.35
         ],
         "pad_nets": {
           "1": "5PWM",
@@ -178,8 +178,8 @@
         "footprint": "Capacitor_SMD:C_0603_1608Metric",
         "side": "F.Cu",
         "position_mm": [
-          170.25,
-          83.4
+          146.2,
+          85.35
         ],
         "pad_nets": {
           "1": "+3V3_AUX",
@@ -278,8 +278,8 @@
     }
   },
   "checks": [
-    "All retained footprint bytes preserved except the four J1 pad 2 net fields",
-    "All non-footprint objects preserved except two draft captions; Edge.Cuts unchanged",
+    "Placement overlays the audited prior mixed circuit without changing pad nets",
+    "Two translation templates; outline and all non-placement board objects unchanged",
     "All eight channel pad/net maps and the two shared parts match the scoped native schematics",
     "PWM inputs retain the original MCU and R6 endpoints; outputs connect only to matching J1.4 pads",
     "No tracks, vias, arcs or zones; no root schematic or hardware qualification"
