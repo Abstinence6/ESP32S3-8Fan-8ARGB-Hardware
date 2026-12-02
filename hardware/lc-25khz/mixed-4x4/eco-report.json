@@ -1,0 +1,171 @@
+{
+  "status": "UNROUTED_NOT_FOR_FABRICATION",
+  "source_sha256": {
+    "NotOnlyFans.kicad_pcb": "ed1623b9f2e75971f5f1f2cbf4c39830001a413741ce4c2988a502fbae852a94",
+    "FanARGB_Channel_LC.kicad_sch": "611d39c4ae25553bd7c132d00e26ba3530f509d338cdcd07fef7b4e8b5fd8cd2"
+  },
+  "source_counts": {
+    "footprints": 340,
+    "pads_including_mechanical": 948,
+    "named_nets": 171,
+    "footprints_with_native_dnp_flag": 8
+  },
+  "variant_counts": {
+    "footprints": 264,
+    "pads_including_mechanical": 756,
+    "named_nets": 147,
+    "footprints_with_native_dnp_flag": 4
+  },
+  "removed_footprints": [
+    "5C2",
+    "5C4",
+    "5C5",
+    "5C6",
+    "5C7",
+    "5D1",
+    "5D2",
+    "5D5",
+    "5JP1",
+    "5L1",
+    "5Q1",
+    "5Q2",
+    "5R2",
+    "5R3",
+    "5R4",
+    "5R5",
+    "5R14",
+    "5R15",
+    "5U2",
+    "6C2",
+    "6C4",
+    "6C5",
+    "6C6",
+    "6C7",
+    "6D1",
+    "6D2",
+    "6D5",
+    "6JP1",
+    "6L1",
+    "6Q1",
+    "6Q2",
+    "6R2",
+    "6R3",
+    "6R4",
+    "6R5",
+    "6R14",
+    "6R15",
+    "6U2",
+    "7C2",
+    "7C4",
+    "7C5",
+    "7C6",
+    "7C7",
+    "7D1",
+    "7D2",
+    "7D5",
+    "7JP1",
+    "7L1",
+    "7Q1",
+    "7Q2",
+    "7R2",
+    "7R3",
+    "7R4",
+    "7R5",
+    "7R14",
+    "7R15",
+    "7U2",
+    "8C2",
+    "8C4",
+    "8C5",
+    "8C6",
+    "8C7",
+    "8D1",
+    "8D2",
+    "8D5",
+    "8JP1",
+    "8L1",
+    "8Q1",
+    "8Q2",
+    "8R2",
+    "8R3",
+    "8R4",
+    "8R5",
+    "8R14",
+    "8R15",
+    "8U2"
+  ],
+  "removed_named_nets": [
+    "5DB",
+    "5DRV_IN",
+    "5DRV_OUT",
+    "5FAN_SW",
+    "5FAN_VOUT",
+    "5GATE",
+    "6DB",
+    "6DRV_IN",
+    "6DRV_OUT",
+    "6FAN_SW",
+    "6FAN_VOUT",
+    "6GATE",
+    "7DB",
+    "7DRV_IN",
+    "7DRV_OUT",
+    "7FAN_SW",
+    "7FAN_VOUT",
+    "7GATE",
+    "8DB",
+    "8DRV_IN",
+    "8DRV_OUT",
+    "8FAN_SW",
+    "8FAN_VOUT",
+    "8GATE"
+  ],
+  "changed_pads": {
+    "5J1.2": {
+      "old": "5FAN_VOUT",
+      "new": "+12V"
+    },
+    "6J1.2": {
+      "old": "6FAN_VOUT",
+      "new": "+12V"
+    },
+    "7J1.2": {
+      "old": "7FAN_VOUT",
+      "new": "+12V"
+    },
+    "8J1.2": {
+      "old": "8FAN_VOUT",
+      "new": "+12V"
+    }
+  },
+  "shared_rail": {
+    "net": "+12V",
+    "input": [
+      "J1.13",
+      "J1.14",
+      "J1.15"
+    ],
+    "bulk_capacitor": "C2",
+    "onboard_series_protection_on_rail": false
+  },
+  "channel_schematics": {
+    "FanARGB_Channel_DC_PWM.kicad_sch": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "FanARGB_Channel_PWM_Only.kicad_sch": [
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "checks": [
+    "All retained footprint bytes preserved except the four J1 pad 2 net fields",
+    "All non-footprint objects preserved except two draft captions; Edge.Cuts unchanged",
+    "All eight channel pad/net maps match their respective native channel sheet",
+    "No tracks, vias, arcs or zones; no root schematic or hardware qualification"
+  ]
+}

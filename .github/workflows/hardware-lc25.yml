@@ -1,5 +1,10 @@
-name: Hardware - LC25 main draft
+name: Hardware - LC25 drafts
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hardware/lc-25khz/**'
+      - '.github/workflows/hardware-lc25.yml'
   push:
     branches: [main]
     paths:
@@ -30,10 +35,18 @@ jobs:
             kicad-cli sch export netlist --format kicadxml -o /out/channel.xml /lc/FanARGB_Channel_LC.kicad_sch
             kicad-cli pcb drc --format json -o /out/drc.json /lc/NotOnlyFans.kicad_pcb
             kicad-cli sch export svg -o /out/schematic/ /lc/FanARGB_Channel_LC.kicad_sch
+            kicad-cli pcb drc --format json -o /out/mixed-drc.json /lc/mixed-4x4/NotOnlyFans.kicad_pcb
+            for name in FanARGB_Channel_DC_PWM FanARGB_Channel_PWM_Only; do
+              kicad-cli sch export netlist --format kicadxml -o /out/"$name".xml /lc/mixed-4x4/"$name".kicad_sch
+              kicad-cli sch export svg -o /out/mixed-schematic/ /lc/mixed-4x4/"$name".kicad_sch
+            done
           '
           test -s checks/channel.xml
           test -s checks/drc.json
-          echo "CLI parsing only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
+          test -s checks/mixed-drc.json
+          python3 hardware/lc-25khz/build_mixed.py --check --netlists \
+            checks/FanARGB_Channel_DC_PWM.xml checks/FanARGB_Channel_PWM_Only.xml
+          echo "Native parsing and mixed-variant channel parity only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,6 +1,6 @@
 # NotOnlyFans LC25 draft — NOT FOR FABRICATION
 
-Active working board: `NotOnlyFans.kicad_pcb` in this directory. The original Altium sources remain intact. All eight channels have revised LC25 electrical connectivity, and the new/enlarged components are now placed inside the original outline. The board remains an unrouted engineering draft.
+The [mixed 4+4 engineering draft](mixed-4x4/) is a separate variant. This page, `NotOnlyFans.kicad_pcb` in this directory, and the previews below describe the unchanged **legacy eight-LC** draft and placement used as its source. The original Altium sources remain intact. The board remains an unrouted engineering draft.
 
 Original import source: `hardware-unrouted/46625236590-1`, commit `71a40943ffd967a5622ea8a50c256c51ea80c305`, PCB blob `2f4230d0484df26c8288518bffcf2eccca978daa`. Placement V2 starts from `bef0a44ac1e4dd3ff92f7feda7daccf0e9fa2d45`; exact source/result hashes and checks are recorded in `placement-report.json`.
 
