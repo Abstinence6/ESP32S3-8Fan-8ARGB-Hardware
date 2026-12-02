@@ -44,9 +44,11 @@ jobs:
           test -s checks/channel.xml
           test -s checks/drc.json
           test -s checks/mixed-drc.json
+          test -s checks/FanARGB_Channel_DC_PWM.xml
+          test -s checks/FanARGB_Channel_PWM_Only.xml
           python3 hardware/lc-25khz/build_mixed.py --check --netlists \
             checks/FanARGB_Channel_DC_PWM.xml checks/FanARGB_Channel_PWM_Only.xml
-          echo "Native parsing and mixed-variant channel parity only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
+          echo "Native parsing and independent XML parity for FAN1–4, FAN5–8, and shared U7/C11 only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

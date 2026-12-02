@@ -2,7 +2,9 @@
   "status": "UNROUTED_NOT_FOR_FABRICATION",
   "source_sha256": {
     "NotOnlyFans.kicad_pcb": "ed1623b9f2e75971f5f1f2cbf4c39830001a413741ce4c2988a502fbae852a94",
-    "FanARGB_Channel_LC.kicad_sch": "611d39c4ae25553bd7c132d00e26ba3530f509d338cdcd07fef7b4e8b5fd8cd2"
+    "FanARGB_Channel_LC.kicad_sch": "611d39c4ae25553bd7c132d00e26ba3530f509d338cdcd07fef7b4e8b5fd8cd2",
+    "footprint-sources/TSSOP-14_4.4x5mm_P0.65mm.kicad_mod": "dd7633e00477604dfe54dc06f452d0d754ab89d6e086a61c3e7f52f12fae6ca3",
+    "footprint-sources/C_0603_1608Metric.kicad_mod": "6817e127719273e03bb0a41f8d885aaa677ba6bbce6ee8292b2f18223e2ec419"
   },
   "source_counts": {
     "footprints": 340,
@@ -11,9 +13,9 @@
     "footprints_with_native_dnp_flag": 8
   },
   "variant_counts": {
-    "footprints": 264,
-    "pads_including_mechanical": 756,
-    "named_nets": 147,
+    "footprints": 242,
+    "pads_including_mechanical": 704,
+    "named_nets": 135,
     "footprints_with_native_dnp_flag": 4
   },
   "removed_footprints": [
@@ -36,6 +38,12 @@
     "5R14",
     "5R15",
     "5U2",
+    "5U1",
+    "5Q4",
+    "5R7",
+    "5R8",
+    "5R9",
+    "5C3",
     "6C2",
     "6C4",
     "6C5",
@@ -55,6 +63,12 @@
     "6R14",
     "6R15",
     "6U2",
+    "6U1",
+    "6Q4",
+    "6R7",
+    "6R8",
+    "6R9",
+    "6C3",
     "7C2",
     "7C4",
     "7C5",
@@ -74,6 +88,12 @@
     "7R14",
     "7R15",
     "7U2",
+    "7U1",
+    "7Q4",
+    "7R7",
+    "7R8",
+    "7R9",
+    "7C3",
     "8C2",
     "8C4",
     "8C5",
@@ -92,8 +112,83 @@
     "8R5",
     "8R14",
     "8R15",
-    "8U2"
+    "8U2",
+    "8U1",
+    "8Q4",
+    "8R7",
+    "8R8",
+    "8R9",
+    "8C3"
   ],
+  "shared_pwm_replacement": {
+    "removed_footprints": [
+      "5U1",
+      "5Q4",
+      "5R7",
+      "5R8",
+      "5R9",
+      "5C3",
+      "6U1",
+      "6Q4",
+      "6R7",
+      "6R8",
+      "6R9",
+      "6C3",
+      "7U1",
+      "7Q4",
+      "7R7",
+      "7R8",
+      "7R9",
+      "7C3",
+      "8U1",
+      "8Q4",
+      "8R7",
+      "8R8",
+      "8R9",
+      "8C3"
+    ],
+    "added_footprints": {
+      "U7": {
+        "value": "SN74LVC07APWR",
+        "footprint": "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
+        "side": "F.Cu",
+        "position_mm": [
+          166.5,
+          87.0
+        ],
+        "pad_nets": {
+          "1": "5PWM",
+          "2": "5FAN_PWM_OC",
+          "3": "6PWM",
+          "4": "6FAN_PWM_OC",
+          "5": "7PWM",
+          "6": "7FAN_PWM_OC",
+          "7": "GND",
+          "8": "8FAN_PWM_OC",
+          "9": "8PWM",
+          "10": "",
+          "11": "GND",
+          "12": "",
+          "13": "GND",
+          "14": "+3V3_AUX"
+        }
+      },
+      "C11": {
+        "value": "100n / 50V",
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "side": "F.Cu",
+        "position_mm": [
+          170.25,
+          83.4
+        ],
+        "pad_nets": {
+          "1": "+3V3_AUX",
+          "2": "GND"
+        }
+      }
+    },
+    "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc07a.pdf"
+  },
   "removed_named_nets": [
     "5DB",
     "5DRV_IN",
@@ -101,24 +196,36 @@
     "5FAN_SW",
     "5FAN_VOUT",
     "5GATE",
+    "5U1B_IN",
+    "5PWM_INV",
+    "5PWM_FAN_BASE",
     "6DB",
     "6DRV_IN",
     "6DRV_OUT",
     "6FAN_SW",
     "6FAN_VOUT",
     "6GATE",
+    "6U1B_IN",
+    "6PWM_INV",
+    "6PWM_FAN_BASE",
     "7DB",
     "7DRV_IN",
     "7DRV_OUT",
     "7FAN_SW",
     "7FAN_VOUT",
     "7GATE",
+    "7U1B_IN",
+    "7PWM_INV",
+    "7PWM_FAN_BASE",
     "8DB",
     "8DRV_IN",
     "8DRV_OUT",
     "8FAN_SW",
     "8FAN_VOUT",
-    "8GATE"
+    "8GATE",
+    "8U1B_IN",
+    "8PWM_INV",
+    "8PWM_FAN_BASE"
   ],
   "changed_pads": {
     "5J1.2": {
@@ -149,23 +256,32 @@
     "onboard_series_protection_on_rail": false
   },
   "channel_schematics": {
-    "FanARGB_Channel_DC_PWM.kicad_sch": [
-      1,
-      2,
-      3,
-      4
-    ],
-    "FanARGB_Channel_PWM_Only.kicad_sch": [
-      5,
-      6,
-      7,
-      8
-    ]
+    "FanARGB_Channel_DC_PWM.kicad_sch": {
+      "representative_of": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "FanARGB_Channel_PWM_Only.kicad_sch": {
+      "physical_channels": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "shared_refs": [
+        "U7",
+        "C11"
+      ]
+    }
   },
   "checks": [
     "All retained footprint bytes preserved except the four J1 pad 2 net fields",
     "All non-footprint objects preserved except two draft captions; Edge.Cuts unchanged",
-    "All eight channel pad/net maps match their respective native channel sheet",
+    "All eight channel pad/net maps and the two shared parts match the scoped native schematics",
+    "PWM inputs retain the original MCU and R6 endpoints; outputs connect only to matching J1.4 pads",
     "No tracks, vias, arcs or zones; no root schematic or hardware qualification"
   ]
 }
