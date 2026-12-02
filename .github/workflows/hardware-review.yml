@@ -17,10 +17,6 @@ on:
       - '.github/workflows/hardware-review.yml'
   workflow_dispatch:
     inputs:
-      publish_pages:
-        description: Publish the review to GitHub Pages
-        type: boolean
-        default: true
       manufacturing_draft:
         description: Export draft Gerbers/drills only if ERC and DRC pass
         type: boolean
@@ -201,11 +197,7 @@ jobs:
           name: current-preview-native
           path: hardware-build/current-preview-native/
           if-no-files-found: error
-      - name: Prepare website
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: hardware-build/site
+
   legacy-candidate:
     needs: review
     if: github.ref == 'refs/heads/main' && needs.review.outputs.legacy == 'true'
@@ -256,21 +248,7 @@ jobs:
           git -c user.name='hardware-import[bot]' -c user.email='hardware-import[bot]@users.noreply.github.com' commit -m "Unrouted current placement candidate; not fabrication-ready"
           git push origin "HEAD:refs/heads/$branch"
           echo "[Unrouted candidate]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$branch/hardware/unrouted-kicad)" >> "$GITHUB_STEP_SUMMARY"
-  pages:
-    needs: review
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - name: Publish current review
-        id: deploy
-        uses: actions/deploy-pages@v4
+
   gate:
     needs: review
     runs-on: ubuntu-latest

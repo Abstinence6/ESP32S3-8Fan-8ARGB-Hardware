@@ -1,0 +1,19 @@
+diff --git a/src/kicad/tokenizer.ts b/src/kicad/tokenizer.ts
+--- a/src/kicad/tokenizer.ts
++++ b/src/kicad/tokenizer.ts
+@@ -131,7 +131,14 @@ export function* tokenize(input: string) {
+             if (is_atom(c)) {
+                 continue;
+             } else if (c === ")" || is_whitespace(c)) {
+-                yield new Token(Token.ATOM, input.substring(start_idx, i));
++                const atom = input.substring(start_idx, i);
++                // KiCad 10 can serialize small coordinates in exponent form.
++                // Match the entire unquoted token; UUIDs and identifiers stay atoms.
++                if (/^[+-]?\d+(?:\.\d*)?[eE][+-]?\d+$/.test(atom)) {
++                    yield new Token(Token.NUMBER, Number(atom));
++                } else {
++                    yield new Token(Token.ATOM, atom);
++                }
+                 state = State.none;
+                 if (c === ")") {
+                     yield close_token;

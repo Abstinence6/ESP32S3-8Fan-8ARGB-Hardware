@@ -1,0 +1,69 @@
+name: Hardware - LC25 GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hardware-pages.yml'
+      - 'hardware/pages/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hardware-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s hardware/tools -p 'test_*.py'
+      - run: PYTHONPATH=hardware/tools python3 -m unittest discover -s hardware/pages -p 'test_*.py'
+      - uses: actions/checkout@v4
+        with:
+          repository: theacodes/kicanvas
+          ref: b031159eb74aaa7eef2b026fd85d35bc05ff2095
+          path: hardware-build/kicanvas-src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build KiCanvas with KiCad 10 coordinate support
+        run: |
+          set -euo pipefail
+          source=hardware-build/kicanvas-src
+          git -C "$source" apply "$GITHUB_WORKSPACE/hardware/pages/kicanvas-kicad10.patch"
+          node --experimental-transform-types hardware/pages/test_kicanvas_tokenizer.mjs "$source"
+          npm --prefix "$source" ci --no-audit --no-fund
+          npm --prefix "$source" run build:no-check
+      - name: Build verified LC25 Pages site
+        env:
+          KICAD_IMAGE: kicad/kicad:10.0.8-full@sha256:4ae56a2c3202334383ab70ad698c649d7a9e2b7ba207088b2a38eca40a2b4e84
+        run: |
+          set -euo pipefail
+          PYTHONPATH=hardware/tools python3 hardware/pages/pages_preview.py fetch --inputs hardware-build/lc25
+          cp hardware-build/kicanvas-src/build/kicanvas.js hardware-build/kicanvas-src/LICENSE.md hardware-build/lc25/
+          docker pull "$KICAD_IMAGE"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp --env PYTHONPATH=/repo/hardware/tools --entrypoint python3 \
+            -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+            hardware/pages/pages_preview.py build --inputs /out/lc25 --out /out/pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: hardware-build/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/deploy-pages@v4
