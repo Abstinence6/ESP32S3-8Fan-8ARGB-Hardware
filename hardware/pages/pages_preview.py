@@ -11,9 +11,9 @@ from strip_routing import ROUTING, board_items
 from web_viewer import stage_viewer
 
 SOURCE_REPOSITORY = "Abstinence6/ESP32S3-8Fan-8ARGB-Hardware"
-SOURCE_COMMIT = "4429411901e8864ba8cc36bc0995c3690533c582"
+SOURCE_COMMIT = "2dd808e055e921ad6a6f7f64d8cbdd12c06a2eda"
 BOARD_PATH = Path("hardware/lc-25khz/mixed-4x4/NotOnlyFans.kicad_pcb")
-BOARD_SHA256 = "1a49cb82cf1387307096a8d0b52c3ff3b4aafafc8bf900cc78ffaa85c3df5217"
+BOARD_SHA256 = "2cc28a3aada9e9847c168681f2e47d3911520dcb425d595183afecb81cd3d388"
 BOARD_URL = f"https://raw.githubusercontent.com/{SOURCE_REPOSITORY}/{SOURCE_COMMIT}/{BOARD_PATH}"
 SOURCE_URL = f"https://github.com/{SOURCE_REPOSITORY}/tree/{SOURCE_COMMIT}/{BOARD_PATH.parent}"
 ARCHIVE_URL = "https://abstinence6.github.io/ESP32S3-8Fan-8ARGB/"

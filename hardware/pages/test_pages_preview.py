@@ -52,7 +52,8 @@ class PagesPreviewTests(unittest.TestCase):
         self.assertEqual((viewer / "files" / self.board.name).read_bytes(), self.board.read_bytes())
         provenance = json.loads((self.site / "provenance.json").read_text())
         self.assertEqual(provenance["board_sha256"], pages_preview.BOARD_SHA256)
-        self.assertEqual(provenance["source_commit"], "4429411901e8864ba8cc36bc0995c3690533c582")
+        self.assertEqual(provenance["source_commit"], pages_preview.SOURCE_COMMIT)
+        self.assertRegex(provenance["source_commit"], r"^[0-9a-f]{40}$")
         self.assertEqual(provenance["footprints"], 242)
         self.assertFalse(provenance["rules_pass"])
 
