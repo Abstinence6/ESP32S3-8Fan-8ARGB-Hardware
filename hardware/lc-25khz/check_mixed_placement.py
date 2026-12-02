@@ -8,8 +8,9 @@ from math import cos, dist, hypot, radians, sin
 from pathlib import Path
 import re
 
-from build_mixed import (BUFFER, DC_PWM, DECOUPLER, LC25, PWM_ONLY, SOURCE_BOARD,
-                         children, field, footprint_pose, footprints, require)
+from build_mixed import (BUFFER, CONNECTORS, DC_PWM, DECOUPLER, LC25, PWM_ONLY,
+                         SOURCE_BOARD, children, field, footprint_pose, footprints,
+                         require, source)
 
 # Local XY envelopes from the embedded STEP bodies and import outlines; notably, the
 # right-angle TSW contact tips project 9.9 mm from the drill row, not just to silk.
@@ -134,6 +135,13 @@ def board_edge_gaps(board, geometry, reviewed):
 
 def measure(board):
     fps = footprints(board)
+    original = footprints(source(SOURCE_BOARD))
+    require(CONNECTORS <= fps.keys(), f"Missing connectors: {sorted(CONNECTORS - fps.keys())}")
+    for ref in sorted(CONNECTORS):
+        expected, actual = footprint_pose(original[ref]), footprint_pose(fps[ref])
+        layer = dict(children(fps[ref]))["layer"]
+        require(actual == expected and layer == f'(layer "{expected[3]}.Cu")',
+                f"Connector {ref} pose {(actual[:3], layer)} differs from original {expected}")
     require(TALL <= fps.keys(), "Missing tall components")
     geometry = {ref: envelope(ref, item) for ref, item in fps.items()}
     require(all(geometry[ref][0] == 'F' for ref in TALL), "Tall parts must face physical TOP/F.Cu")
@@ -180,7 +188,8 @@ def measure(board):
     metrics = {"placement": shortest(pairs), "tall": shortest(tall_pairs),
                "opposite_side_through_hole": shortest(tail_pairs), "antenna": shortest(antenna_gaps),
                "entry": shortest(cables), "edge_setback": shortest(outline_gaps)}
-    stats = {"clearance_mm": metrics, "envelopes": dict(sorted(Counter(r[3] for r in geometry.values()).items())),
+    stats = {"fixed_connectors": sorted(CONNECTORS), "clearance_mm": metrics,
+             "envelopes": dict(sorted(Counter(r[3] for r in geometry.values()).items())),
              "antenna_box_mm": antenna, "tall_top": sorted(TALL),
              "decoupler_supply_pad_mm": round(dist(centroids[DECOUPLER]["1"], centroids[BUFFER]["14"]), 4),
              "switch_pad_center_mm": {ch: {f"{a}.{p} to {b}.{q}": round(dist(centroids[ch+a][p], centroids[ch+b][q]), 4)
@@ -198,7 +207,7 @@ def verify_clearance(stats):
         require(metric["mm"] >= floor, f"{name} needs {floor} mm: {metric}")
     require(stats["decoupler_supply_pad_mm"] <= 3, "C11 must remain local to the U7 supply pin")
     require(all(d <= 5 for pads in stats["switch_pad_center_mm"].values() for d in pads.values()),
-            "A repeated DC loop/driver pad pair exceeds the 5 mm placement budget")
+            "A DC loop/driver pad pair exceeds the 5 mm placement budget")
 
 
 def main():

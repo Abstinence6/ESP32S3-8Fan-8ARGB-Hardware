@@ -279,7 +279,8 @@
   },
   "checks": [
     "Placement overlays the audited prior mixed circuit without changing pad nets",
-    "Two translation templates; outline and all non-placement board objects unchanged",
+    "Original connector footprints fixed; repeated placements with local DC overrides",
+    "Outline and all non-placement board objects unchanged",
     "All eight channel pad/net maps and the two shared parts match the scoped native schematics",
     "PWM inputs retain the original MCU and R6 endpoints; outputs connect only to matching J1.4 pads",
     "No tracks, vias, arcs or zones; no root schematic or hardware qualification"

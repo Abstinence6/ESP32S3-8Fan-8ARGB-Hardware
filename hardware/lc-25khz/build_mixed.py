@@ -27,6 +27,8 @@ PWM_STAGE = "U1 Q4 R7 R8 R9 C3".split()
 DELETED_NETS = "DB DRV_IN DRV_OUT FAN_SW FAN_VOUT GATE U1B_IN PWM_INV PWM_FAN_BASE".split()
 PWM_ONLY = "5678"
 DC_PWM = "1234"
+CONNECTORS = ({ch + ref for ch in DC_PWM + PWM_ONLY for ref in ("J1", "J2")}
+              | {"J1", "J2", "J3", "J4"})
 BUFFER, DECOUPLER = "U7", "C11"
 DATASHEET = "https://www.ti.com/lit/ds/symlink/sn74lvc07a.pdf"
 SHARED_PARTS = {
@@ -208,50 +210,82 @@ def at_coords(expr):
 
 
 # Each row is dx from the channel's legacy fan header, board y, and KiCad
-# angle. Each bank is a translation (not a mirror), on a 24.2 mm pitch.
+# angle. The connector anchors are fixed on a 24.2 mm pitch.
 DC_LAYOUT = """
-J1      0     135.0536  -90
-J2     12.1   135.0536    0
-L1     11.8   125.55    -90
-C2     -0.25  126.55      0
-JP1     0     132.19      0
-R15    13     131.1     180
-R1      6.45  116.1       0
-SJ1     7.1   117.75      0
-Q1     13.5   121.5       0
-D1     13.25  126.7     180
-C7      7.25  125.8      90
-U2      6.4   118.9     180
-R4      9.25  115.5     180
-C4      4     115.75      0
-C5      3.25  122.25      0
-Q2      0     118.8       0
-R2     -5     116.1      90
-R3     -3.5   119.75      0
-R5     -0.75  124.75      0
-R14     7.9   121.97      0
-D2      3.7   126.1      90
-D5     -1.75  129         0
-C6      6.5   132.75      0
-C1      3.5   130.5      90
-U1     -5     125        90
-C3     -4.25  132.25      0
-R7     -4     122         0
-Q4     15.75  116.4      90
-R8     15.9   112.75     90
-R9      3     118.75     90
-R6     -0.5   122         0
-Q3      1.8   111.4     180
-R10    -2.75  115.75     90
-R11    -3.5   108         0
-R12    -3.75  111        90
-R13     0.5   115.25      0
-D3     -1.25  111.4      90
-D4      1     107.75      0
+L1      3.1489    121.9  -90
+C2     -8.8511    123.5    0
+JP1   -10.5511    117.1    0
+R15      15.95    126.4  180
+R1       17.85    116.1    0
+SJ1        6.8   114.65    0
+Q1        8.75   121.05    0
+D1        7.45   126.25  180
+C7         1.5    125.8   90
+U2        1.55   111.35  180
+R4           8   115.35  180
+C4        2.25    108.4    0
+C5        -3.7   106.75    0
+Q2       -0.25   118.85    0
+R2        -4.5    116.9   90
+R3        -3.5   119.35    0
+R5        -1.1    114.4    0
+R14       12.4   114.97    0
+D2        -1.5   125.55   90
+D5       -6.55    122.1    0
+C6         6.5    132.8    0
+C1        5.65    130.4   90
+U1       -4.15    111.2   90
+C3       -4.25   132.25    0
+R7        -5.4   113.95    0
+Q4       17.55    116.6   90
+R8        15.9   112.75   90
+R9       -1.75    111.7   90
+R6        2.25      122    0
+Q3       12.25   105.85  180
+R10      -2.75    116.9   90
+R11       -3.6    108.7    0
+R12         -1   107.95   90
+R13       0.05    116.2    0
+D3        -6.3   110.65   90
+D4        -2.6   104.45    0
+"""
+# Repack the DC power stages around the fixed SATA, module and temperature port.
+# The PWM-only bank and the non-overridden DC parts remain exact translations.
+DC_LAYOUT_OVERRIDES = """
+1L1    21.8489     92.4  -90
+1C2     9.8489       92    0
+1JP1         0   125.75    0
+1R15     15.35    126.4  180
+1R1       9.35    116.1    0
+1SJ1       7.1    117.3    0
+1Q1    23.0989       99   90
+1D1    28.0989    98.75  -90
+1C7    26.5989   104.75  180
+1U2       7.35    97.35  180
+1R4       14.3   100.65  180
+1C4       2.75     95.4    0
+1C5       -0.6    97.65    0
+1R14     18.45    96.97    0
+1D2       16.3    106.1   90
+1D5       -3.4    122.6    0
+3SJ1      11.8    114.7    0
+4L1     2.7989   121.55  -90
+4C2    -9.2011    123.5    0
+4R15      15.5    126.4  180
+4R1      15.55   112.45    0
+4SJ1      8.15    114.3    0
+4Q1       7.65   121.15    0
+4D1       6.95      126  180
+4C7          1    125.8   90
+4U2        2.1   111.35  180
+4R4          7    115.2  180
+4C4        3.9    108.4    0
+4R14     10.45   117.27    0
+4D2         -2   126.35   90
+4D5       -6.1    122.1    0
+4Q4       17.5   116.55   90
 """
 PWM_LAYOUT = """
-J1      0      80.2036   90
-J2     12.1    80.2036  180
 C1      0      83.2       0
 R1     12.1    83.6       0
 SJ1    12.1    85.45      0
@@ -326,22 +360,26 @@ def apply_placement(board, baseline):
         entries = [row.split() for row in table.strip().splitlines()]
         require(len(entries) == len({ref for ref, *_ in entries}), f"Duplicate placement row in FAN{group}")
         for ch in group:
-            require({r for r in baseline if r.startswith(ch)} == {ch + ref for ref, *_ in entries},
+            require({r for r in baseline.keys() - CONNECTORS if r.startswith(ch)} == {ch + ref for ref, *_ in entries},
                     f"Placement template does not cover FAN{ch}")
             origin, *_ = footprint_pose(baseline[ch + "J1"])
             for ref, dx, y, a in entries:
                 poses[ch + ref] = (origin + Decimal(dx), Decimal(y), Decimal(a))
-    poses.update({"J3": pos("192.0011 114.4036 90"), BUFFER: pos("142.4511 89.35 0"),
+    for row in DC_LAYOUT_OVERRIDES.strip().splitlines():
+        ref, dx, y, a = row.split()
+        require(ref in poses and ref[0] in DC_PWM, f"Invalid DC placement override: {ref}")
+        origin, *_ = footprint_pose(baseline[ref[0] + "J1"])
+        poses[ref] = (origin + Decimal(dx), Decimal(y), Decimal(a))
+    poses.update({BUFFER: pos("142.4511 89.35 0"),
                   DECOUPLER: pos("146.2 85.35 0")})
+    require(poses.keys().isdisjoint(CONNECTORS), "Connector placements must remain unchanged")
     for ref, (x, y, a) in poses.items():
         old = baseline[ref]
-        if (x, y, a) == footprint_pose(old)[:3] and ref[1:] in {"J1", "J2"}:
-            continue
         new = move_footprint(old, x, y, a, flip=ref[0] in DC_PWM and ref[1:] in {"C2", "R15"},
                              fab_ref=ref not in SHARED_PARTS)
         if ref == BUFFER:
             reference = next(g for kind, g in children(new) if kind == "property" and field(g, "property") == "Reference")
-            new = replace_once(new, reference, re.sub(r'\(at [^)]+\)', '(at -5.25 0 0)', reference, count=1))
+            new = replace_once(new, reference, re.sub(r'\(at [^)]+\)', '(at 0 3.65 0)', reference, count=1))
         require(pads(new) == pads(old), f"Placement changed numbered nets of {ref}")
         board = replace_once(board, old, new)
 
@@ -353,15 +391,15 @@ def apply_placement(board, baseline):
         if match := re.fullmatch(r"CH ([1-8])", label):
             ch = match[1]
             front = '(layer "F.SilkS")' in g
-            dx, y = {(True, True): ("5.95", "133.4"), (False, True): ("0", "104.75"),
-                     (True, False): ("3", "84.55"), (False, False): ("14.5", "96.5")}[front, ch in DC_PWM]
-            x = poses[ch + "J1"][0] + Decimal(dx)
+            dx, y, angle = {(True, True): ("5.95", "134.75", 90), (False, True): ("0", "137.15", 0),
+                            (True, False): ("3", "84.55", 0), (False, False): ("14.5", "96.5", 0)}[front, ch in DC_PWM]
+            x = footprint_pose(baseline[ch + "J1"])[0] + Decimal(dx)
             new = g.replace(f'"{label}"', f'"FAN{ch}"', 1)
-            new = re.sub(r'\(at [^)]+\)', f'(at {x} {y} 0)', new, count=1)
+            new = re.sub(r'\(at [^)]+\)', f'(at {x} {y} {angle})', new, count=1)
         elif label == "1-8SJ1 UNDER U2":
             new = g.replace(label, "SJ1 IS LOCAL TO EACH FAN CHANNEL")
         elif label == "TEMP IN":
-            new = re.sub(r'\(at [^)]+\)', '(at 187.75 113.9 90)', g, count=1)
+            new = re.sub(r'\(at [^)]+\)', '(at 195.730085 125.18643 90)', g, count=1)
             new = new.replace('"TEMP IN"', '"TEMP"').replace('\t\t\t(justify left bottom)\n', '')
             new = new.replace('(size 0.9 0.9)', '(size 0.85 0.85)')
         elif label in {"TEMP", "4.7k", "100n", "220k", "330k"} and '(layer "F.SilkS")' in g:
@@ -640,7 +678,8 @@ def build(netlists):
             PWM_SCH + ".kicad_sch": {"physical_channels": [5, 6, 7, 8], "shared_refs": list(SHARED_PARTS)},
         },
         "checks": ["Placement overlays the audited prior mixed circuit without changing pad nets",
-                   "Two translation templates; outline and all non-placement board objects unchanged",
+                   "Original connector footprints fixed; repeated placements with local DC overrides",
+                   "Outline and all non-placement board objects unchanged",
                    "All eight channel pad/net maps and the two shared parts match the scoped native schematics",
                    "PWM inputs retain the original MCU and R6 endpoints; outputs connect only to matching J1.4 pads",
                    "No tracks, vias, arcs or zones; no root schematic or hardware qualification"],

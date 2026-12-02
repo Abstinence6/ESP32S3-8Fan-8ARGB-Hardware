@@ -42,12 +42,47 @@ class MixedPlacement(unittest.TestCase):
         cls.legacy = mixed.footprints(cls.legacy_board)
         cls.placed = mixed.footprints(cls.board)
 
-    def test_repeated_translated_channels(self):
-        for group in (mixed.DC_PWM, mixed.PWM_ONLY):
+    def test_24_2_mm_pitch_and_translated_channel_parts(self):
+        dc_exceptions = {
+            "1": set("C2 C4 C5 C7 D1 D2 D5 JP1 L1 Q1 R1 R14 R15 R4 SJ1 U2".split()),
+            "2": set(),
+            "3": {"SJ1"},
+            "4": set("C2 C4 C7 D1 D2 D5 L1 Q1 Q4 R1 R14 R15 R4 SJ1 U2".split()),
+        }
+        for group, anchor, exceptions in ((mixed.DC_PWM, "2", dc_exceptions),
+                                          (mixed.PWM_ONLY, "5", {})):
+            template = channel_offsets(self.placed, anchor)
+            for ch in group:
+                offsets = channel_offsets(self.placed, ch)
+                self.assertEqual(offsets.keys(), template.keys(), ch)
+                self.assertEqual({ref for ref in template if offsets[ref] != template[ref]},
+                                 exceptions.get(ch, set()), ch)
             for previous, ch in zip(group, group[1:]):
-                self.assertEqual(channel_offsets(self.placed, group[0]), channel_offsets(self.placed, ch), ch)
-                self.assertEqual(pose(self.placed[ch + "J1"])[0] - pose(self.placed[previous + "J1"])[0],
-                                 mixed.Decimal("24.2"))
+                for header in ("J1", "J2"):
+                    self.assertEqual(pose(self.placed[ch + header])[0] - pose(self.placed[previous + header])[0],
+                                     mixed.Decimal("24.2"), ch + header)
+
+    def test_saved_and_generated_connectors_match_original_footprints(self):
+        refs = {ch + ref for ch in mixed.DC_PWM + mixed.PWM_ONLY for ref in ("J1", "J2")}
+        refs |= {"J1", "J2", "J3", "J4"}
+        saved = mixed.footprints((mixed.LC25 / "mixed-4x4" / mixed.SOURCE_BOARD).read_text())
+        for ref in sorted(refs):
+            for board in (saved, self.placed):
+                with self.subTest(ref=ref, saved=board is saved):
+                    self.assertEqual(pose(board[ref]), pose(self.legacy[ref]))
+                    self.assertTrue(board[ref] == self.legacy[ref], f"Connector {ref} footprint changed")
+
+    def test_placement_check_rejects_connector_pose_changes(self):
+        ref = "J3"
+        original = self.legacy[ref]
+        fields = dict(mixed.children(original))
+        for key, changed in (("at", "(at 192.001101 117.4036 90)"),
+                             ("at", "(at 192.0011 117.403601 90)"),
+                             ("at", "(at 192.0011 117.4036 90.000001)"),
+                             ("layer", '(layer "B.Cu")')):
+            moved = mixed.replace_once(original, fields[key], changed)
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "Connector J3 pose"):
+                measure(mixed.replace_once(self.legacy_board, original, moved))
 
     def test_tall_components_on_front(self):
         tall = {ch + part for ch in mixed.DC_PWM for part in ("L1", "C2", "JP1")}
@@ -58,19 +93,12 @@ class MixedPlacement(unittest.TestCase):
     def test_placement_has_no_electrical_or_mechanical_side_effects(self):
         self.assertEqual(len(self.placed), 242)
         self.assertEqual(self.legacy.keys(), self.placed.keys())
-        shifted = {ch + part for ch in mixed.DC_PWM for part in ("J1", "J2")} | {"J3"}
         for ref in self.placed:
             self.assertEqual(local_pads(self.placed[ref]), local_pads(self.legacy[ref]), ref)
             stable = {"model", "embedded_files", "zone", "attr", "uuid"}
             self.assertEqual([g for k, g in mixed.children(self.placed[ref]) if k in stable],
                              [g for k, g in mixed.children(self.legacy[ref]) if k in stable], ref)
-            if ref in shifted:
-                x, y, angle, layer = pose(self.placed[ref])
-                old_x, old_y, old_angle, old_layer = pose(self.legacy[ref])
-                self.assertEqual((x, angle, layer), (old_x, old_angle, old_layer), ref)
-                self.assertTrue(y < old_y if ref == "J3" else y > old_y, ref)
-            elif (not ref[0].isdigit() and ref not in {"U7", "C11"}) or (
-                    ref[0] in mixed.PWM_ONLY and ref[1:] in {"J1", "J2"}):
+            if not ref[0].isdigit() and ref not in {"U7", "C11"}:
                 self.assertEqual(self.placed[ref], self.legacy[ref], ref)
         for board in (self.legacy_board, self.board):
             self.assertFalse({k for k, _ in mixed.children(board)} & {"segment", "arc", "via", "zone"})
@@ -83,6 +111,9 @@ class MixedPlacement(unittest.TestCase):
         colliding = mixed.move_footprint(item, x, y, angle)
         with self.assertRaisesRegex(ValueError, "placement needs"):
             verify_clearance(measure(mixed.replace_once(self.board, item, colliding)))
+
+    def test_generated_placement_passes_clearance_gate(self):
+        verify_clearance(measure(self.board))
 
 
 if __name__ == "__main__":
