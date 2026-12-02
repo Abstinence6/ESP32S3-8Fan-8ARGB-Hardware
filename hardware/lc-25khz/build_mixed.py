@@ -399,8 +399,10 @@ def verify_cli_xml(filename, expected):
             actual[pin] = "" if is_nc else name
             if pin[0] == BUFFER and (BUFFER, "14") in expected:
                 function, kind, _ = BUFFER_PINS[pin[1]]
-                require((node.attrib["pinfunction"], electrical_type) == (function, kind),
-                        f"KiCad buffer pin function/type mismatch: {pin}")
+                # Newer KiCad XML appends the physical pin number to the function.
+                exported = node.attrib["pinfunction"]
+                require(exported in (function, f"{function}_{pin[1]}") and electrical_type == kind,
+                        f"KiCad buffer pin function/type mismatch: {pin} ({exported}, {electrical_type})")
     components = root.findall("./components/comp")
     refs = {x.attrib["ref"]: x for x in components}
     require(len(refs) == len(components) and refs.keys() == {ref for ref, _ in expected},
