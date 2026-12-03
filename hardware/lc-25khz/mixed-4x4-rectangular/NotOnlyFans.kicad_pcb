@@ -1743,6 +1743,7 @@
  (fp_line (start 4.6 3.5) (end 3.75 3.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-000000000170"))
  (pad "1" smd roundrect (at 2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "4FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000171"))
 (pad "2" smd roundrect (at -2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000172"))
+ (model "${KIPRJMOD}/models/CP_Elec_6.3x5.8.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
@@ -2346,6 +2347,7 @@
  (fp_line (start 4.6 3.5) (end 3.75 3.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-0000000000f9"))
  (pad "1" smd roundrect (at 2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "3FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-0000000000fa"))
 (pad "2" smd roundrect (at -2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000fb"))
+ (model "${KIPRJMOD}/models/CP_Elec_6.3x5.8.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "2ff8e04b-e4da-4211-8a29-7f6b30343287") (at 121.1500 120.2 0)
  (property "Reference" "2C2" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-000000000078") (effects (font (size 0.8 0.8) (thickness 0.12)) ))
@@ -2362,6 +2364,7 @@
  (fp_line (start 4.6 3.5) (end 3.75 3.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-000000000082"))
  (pad "1" smd roundrect (at 2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "2FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000083"))
 (pad "2" smd roundrect (at -2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000084"))
+ (model "${KIPRJMOD}/models/CP_Elec_6.3x5.8.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
@@ -8385,6 +8388,7 @@
  (fp_line (start 4.6 3.5) (end 3.75 3.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-00000000000b"))
  (pad "1" smd roundrect (at 2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "1FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-00000000000c"))
 (pad "2" smd roundrect (at -2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-00000000000d"))
+ (model "${KIPRJMOD}/models/CP_Elec_6.3x5.8.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 	(footprint "FanARGB_Parts:SJ_RECT_125X095_G030"
 		(layer "F.Cu")
@@ -83881,6 +83885,7 @@
  (fp_line (start -6.3 -6.45) (end -5.45 -6.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-000000000019"))
  (pad "1" smd roundrect (at 0 -4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "1FAN_SW") (uuid "ac250000-7d25-4a00-8000-00000000001a"))
 (pad "2" smd roundrect (at 0 4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "1FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-00000000001b"))
+ (model "${KIPRJMOD}/models/L_Coilcraft_MSS1210-XXX.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 90)))
  )
 (footprint "Package_TO_SOT_SMD:SOT-23-5" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000001c") (at 107.7011 111.35 180)
  (property "Reference" "1U2" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-00000000001d") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -83900,6 +83905,7 @@
 (pad "3" smd roundrect (at 1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "1DRV_IN") (uuid "ac250000-7d25-4a00-8000-00000000002a"))
 (pad "4" smd roundrect (at -1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-00000000002b"))
 (pad "5" smd roundrect (at -1.1375 -0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "1DRV_OUT") (uuid "ac250000-7d25-4a00-8000-00000000002c"))
+ (model "${KIPRJMOD}/models/SOT-23-5.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 (footprint "Capacitor_SMD:C_0805_2012Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000002d") (at 102.4511 106.75 0)
  (property "Reference" "1C5" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-00000000002e") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -83916,6 +83922,7 @@
 
  (pad "1" smd roundrect (at 0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-000000000038"))
 (pad "2" smd roundrect (at -0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000039"))
+ (model "${KIPRJMOD}/models/C_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000003a") (at 112.6511 132.8 0)
  (property "Reference" "1C6" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-00000000003b") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -83932,6 +83939,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "1FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000045"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000046"))
+ (model "${KIPRJMOD}/models/C_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000047") (at 107.3011 125.8 90)
  (property "Reference" "1C7" (at 0 0 -90) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000048") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -83948,6 +83956,7 @@
 
  (pad "1" smd roundrect (at 1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-000000000052"))
 (pad "2" smd roundrect (at -1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000053"))
+ (model "${KIPRJMOD}/models/C_1210_3225Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000054") (at 118.5511 114.97 0)
  (property "Reference" "1R14" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000055") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -83964,6 +83973,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-00000000005f"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "1GATE") (uuid "ac250000-7d25-4a00-8000-000000000060"))
+ (model "${KIPRJMOD}/models/R_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000061") (at 119.85 135.6 180)
  (property "Reference" "1R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000062") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84108,6 +84118,7 @@
  (fp_line (start -6.3 -6.45) (end -5.45 -6.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-000000000090"))
  (pad "1" smd roundrect (at 0 -4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "2FAN_SW") (uuid "ac250000-7d25-4a00-8000-000000000091"))
 (pad "2" smd roundrect (at 0 4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "2FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000092"))
+ (model "${KIPRJMOD}/models/L_Coilcraft_MSS1210-XXX.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 90)))
  )
 (footprint "Package_TO_SOT_SMD:SOT-23-5" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000093") (at 131.9011 111.35 180)
  (property "Reference" "2U2" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000094") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84127,6 +84138,7 @@
 (pad "3" smd roundrect (at 1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2DRV_IN") (uuid "ac250000-7d25-4a00-8000-0000000000a1"))
 (pad "4" smd roundrect (at -1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000a2"))
 (pad "5" smd roundrect (at -1.1375 -0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2DRV_OUT") (uuid "ac250000-7d25-4a00-8000-0000000000a3"))
+ (model "${KIPRJMOD}/models/SOT-23-5.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 (footprint "Capacitor_SMD:C_0805_2012Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000a4") (at 126.6511 106.75 0)
  (property "Reference" "2C5" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000a5") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84143,6 +84155,7 @@
 
  (pad "1" smd roundrect (at 0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000000af"))
 (pad "2" smd roundrect (at -0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000b0"))
+ (model "${KIPRJMOD}/models/C_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000b1") (at 136.8511 132.8 0)
  (property "Reference" "2C6" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000b2") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84159,6 +84172,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-0000000000bc"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000bd"))
+ (model "${KIPRJMOD}/models/C_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000be") (at 131.5011 125.8 90)
  (property "Reference" "2C7" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000bf") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84175,6 +84189,7 @@
 
  (pad "1" smd roundrect (at 1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000000c9"))
 (pad "2" smd roundrect (at -1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000ca"))
+ (model "${KIPRJMOD}/models/C_1210_3225Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000cb") (at 142.7511 114.97 0)
  (property "Reference" "2R14" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000cc") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84191,6 +84206,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000000d6"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2GATE") (uuid "ac250000-7d25-4a00-8000-0000000000d7"))
+ (model "${KIPRJMOD}/models/R_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000d8") (at 144.05 135.6 180)
  (property "Reference" "2R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000d9") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84335,6 +84351,7 @@
  (fp_line (start -6.3 -6.45) (end -5.45 -6.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-000000000107"))
  (pad "1" smd roundrect (at 0 -4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "3FAN_SW") (uuid "ac250000-7d25-4a00-8000-000000000108"))
 (pad "2" smd roundrect (at 0 4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "3FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000109"))
+ (model "${KIPRJMOD}/models/L_Coilcraft_MSS1210-XXX.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 90)))
  )
 (footprint "Package_TO_SOT_SMD:SOT-23-5" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000010a") (at 156.1011 111.35 180)
  (property "Reference" "3U2" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-00000000010b") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84354,6 +84371,7 @@
 (pad "3" smd roundrect (at 1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3DRV_IN") (uuid "ac250000-7d25-4a00-8000-000000000118"))
 (pad "4" smd roundrect (at -1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000119"))
 (pad "5" smd roundrect (at -1.1375 -0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3DRV_OUT") (uuid "ac250000-7d25-4a00-8000-00000000011a"))
+ (model "${KIPRJMOD}/models/SOT-23-5.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 (footprint "Capacitor_SMD:C_0805_2012Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000011b") (at 150.8511 106.75 0)
  (property "Reference" "3C5" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-00000000011c") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84370,6 +84388,7 @@
 
  (pad "1" smd roundrect (at 0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-000000000126"))
 (pad "2" smd roundrect (at -0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000127"))
+ (model "${KIPRJMOD}/models/C_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000128") (at 161.0511 132.8 0)
  (property "Reference" "3C6" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000129") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84386,6 +84405,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000133"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000134"))
+ (model "${KIPRJMOD}/models/C_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000135") (at 155.7011 125.8 90)
  (property "Reference" "3C7" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000136") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84402,6 +84422,7 @@
 
  (pad "1" smd roundrect (at 1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-000000000140"))
 (pad "2" smd roundrect (at -1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000141"))
+ (model "${KIPRJMOD}/models/C_1210_3225Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000142") (at 166.9511 114.97 0)
  (property "Reference" "3R14" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000143") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84418,6 +84439,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-00000000014d"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3GATE") (uuid "ac250000-7d25-4a00-8000-00000000014e"))
+ (model "${KIPRJMOD}/models/R_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000014f") (at 168.25 135.6 180)
  (property "Reference" "3R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000150") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84562,6 +84584,7 @@
  (fp_line (start -6.3 -6.45) (end -5.45 -6.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (uuid "ac250000-7d25-4a00-8000-00000000017e"))
  (pad "1" smd roundrect (at 0 -4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "4FAN_SW") (uuid "ac250000-7d25-4a00-8000-00000000017f"))
 (pad "2" smd roundrect (at 0 4.75 -90) (size 5.5 3) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "4FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000180"))
+ (model "${KIPRJMOD}/models/L_Coilcraft_MSS1210-XXX.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 90)))
  )
 (footprint "Package_TO_SOT_SMD:SOT-23-5" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000181") (at 180.3011 111.35 180)
  (property "Reference" "4U2" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000182") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84581,6 +84604,7 @@
 (pad "3" smd roundrect (at 1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "4DRV_IN") (uuid "ac250000-7d25-4a00-8000-00000000018f"))
 (pad "4" smd roundrect (at -1.1375 0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000190"))
 (pad "5" smd roundrect (at -1.1375 -0.95 180) (size 1.325 0.6) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "4DRV_OUT") (uuid "ac250000-7d25-4a00-8000-000000000191"))
+ (model "${KIPRJMOD}/models/SOT-23-5.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 180)))
  )
 (footprint "Capacitor_SMD:C_0805_2012Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000192") (at 175.0511 106.75 0)
  (property "Reference" "4C5" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000193") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84597,6 +84621,7 @@
 
  (pad "1" smd roundrect (at 0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-00000000019d"))
 (pad "2" smd roundrect (at -0.95 0 0) (size 1 1.45) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-00000000019e"))
+ (model "${KIPRJMOD}/models/C_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000019f") (at 185.2511 132.8 0)
  (property "Reference" "4C6" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000001a0") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84613,6 +84638,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "4FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-0000000001aa"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000001ab"))
+ (model "${KIPRJMOD}/models/C_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000001ac") (at 179.9011 125.8 90)
  (property "Reference" "4C7" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000001ad") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84629,6 +84655,7 @@
 
  (pad "1" smd roundrect (at 1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000001b7"))
 (pad "2" smd roundrect (at -1.4 0 90) (size 1.5 2.8) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000001b8"))
+ (model "${KIPRJMOD}/models/C_1210_3225Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_0603_1608Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000001b9") (at 191.1511 114.97 0)
  (property "Reference" "4R14" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000001ba") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -84645,6 +84672,7 @@
 
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000001c4"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "4GATE") (uuid "ac250000-7d25-4a00-8000-0000000001c5"))
+ (model "${KIPRJMOD}/models/R_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
  )
 (footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000001c6") (at 192.45 135.6 180)
  (property "Reference" "4R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000001c7") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
@@ -85146,7 +85174,7 @@
 		(net "+3V3_AUX")
 		(uuid "8f6402ac-531e-529b-9421-897147f9fe28")
 	)
-	(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
+	(model "${KIPRJMOD}/models/TSSOP-14_4.4x5mm_P0.65mm.step"
 		(offset
 			(xyz 0 0 0)
 		)
@@ -85312,7 +85340,7 @@
 		(net "GND")
 		(uuid "e9dfc902-f2f9-596a-860f-d264c85c272c")
 	)
-	(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"
+	(model "${KIPRJMOD}/models/C_0603_1608Metric.step"
 		(offset
 			(xyz 0 0 0)
 		)

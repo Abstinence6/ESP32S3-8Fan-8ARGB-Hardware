@@ -1,6 +1,6 @@
 # LC25 4+4 — rounded rectangular M3 placement candidate
 
-**Unrouted. Not for fabrication.** Open `NotOnlyFans.kicad_pcb` with `NotOnlyFans.kicad_dru` alongside it. This PCB-only update is measured against the previous rectangular board at `fd9c5dfee9f8fbda4391a88ed2e4fc98635c799f`. The compact and ears variants are byte-identical. The compact schematics are isolated channel references, not a synchronized root PCB schematic. Do not update the PCB from them.
+**Unrouted. Not for fabrication.** Unzip the whole folder and open `NotOnlyFans.kicad_pcb` with `NotOnlyFans.kicad_dru` and `models/` alongside it. The placement measurements below compare against the earlier rectangular board at `fd9c5dfee9f8fbda4391a88ed2e4fc98635c799f`. The 3D model update does not change placement or connectivity. The compact and ears variants are byte-identical. The compact schematics are isolated channel references, not a synchronized root PCB schematic. Do not update the PCB from them.
 
 ## Outline, mounts, and LC row
 
@@ -43,8 +43,25 @@ python3 -m unittest discover -s hardware/lc-25khz -v
 
 The candidate, previous rectangular, compact and ears have identical native DRC fingerprints (type, severity, message and object UUIDs): **4 pre-existing J4 hole-clearance errors + 199 library warnings + 27 padstack warnings**. All still have **499 unrouted connections**. No DRC waiver or fabrication release was made.
 
-The review bundle contains native front / mirrored-back plots and actual KiCad 3D images. The top and oblique images use render-only approximate inductor blocks and existing same-size `full_cap.step` instances for the four missing capacitor models. The bottom image was rendered from the actual candidate. Some external small-part models are unavailable in the render environment. No surrogates are in the delivered PCB. Plugs, cables, mounting hardware, and enclosure are not modeled.
+## 3D model coverage
+
+All **218 fitted package footprints** in the nominal LC assembly have a linked, resolved STEP model. The update attaches models to 28 previously unlinked footprints and replaces the two stock-installation paths on `U7` and `C11`. All 197 inherited embedded model links and their payloads are unchanged (188 fitted, nine optional/DNP). The new links use `${KIPRJMOD}/models/`; a stock model library is not required. The generator hashes the vendored files and includes them when writing `--rectangular --out <folder>`.
+
+| References | Value / package | Before | Vendored KiCad STEP |
+|---|---|---|---|
+| `1L1`–`4L1` | Coilcraft MSS1210-684KED, 680 µH / `NOF_LC:L_Coilcraft_MSS1210` | No model | `Inductor_SMD.3dshapes/L_Coilcraft_MSS1210-XXX.step`; +90° to align the terminal axis to the 9.50 mm pad pitch |
+| `1C2`–`4C2` | Panasonic EEEFK1V470P, 47 µF / 35 V / `Capacitor_SMD:CP_Elec_6.3x5.8` | No model | `Capacitor_SMD.3dshapes/CP_Elec_6.3x5.8.step`; 180° to put the negative stripe at pad 2 (GND) |
+| `1U2`–`4U2` | MCP1401T-E/OT / `Package_TO_SOT_SMD:SOT-23-5` | No model | `Package_TO_SOT_SMD.3dshapes/SOT-23-5.step`; 180° to align all five leads on B.Cu |
+| `1C5`–`4C5` | 1 µF / 50 V X7R / `Capacitor_SMD:C_0805_2012Metric` | No model | `Capacitor_SMD.3dshapes/C_0805_2012Metric.step` |
+| `1C6`–`4C6`, `C11` | 100 nF / 50 V / `Capacitor_SMD:C_0603_1608Metric` | No model on `1C6`–`4C6`; stock path on `C11` | `Capacitor_SMD.3dshapes/C_0603_1608Metric.step` |
+| `1C7`–`4C7` | 10 µF / 25 V X7R / `Capacitor_SMD:C_1210_3225Metric` | No model | `Capacitor_SMD.3dshapes/C_1210_3225Metric.step` |
+| `1R14`–`4R14` | 100 kΩ / `Resistor_SMD:R_0603_1608Metric` | No model | `Resistor_SMD.3dshapes/R_0603_1608Metric.step` |
+| `U7` | SN74LVC07APWR / `Package_SO:TSSOP-14_4.4x5mm_P0.65mm` | Stock path | `Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step` |
+
+**Provenance and tolerances.** The eight files are byte-for-byte copies from the KiCad library contributors' [KiCad 9.0.2 STEP library](https://gitlab.com/kicad/libraries/kicad-packages3D/-/tree/52c1fa2ebb96a20df158c59a357b93343b5fa271). `models/LICENSE.md` carries the upstream CC BY-SA 4.0 terms and the exception for designs using the library; it does not grant new rights to inherited embedded files. These are stock package models, not vendor-certified part-number geometry. In particular, the MSS1210 STEP is a nominal 12.0 × 12.0 × 10.0 mm family shape; use the [Coilcraft MSS1210 drawing](https://www.coilcraft.com/getmedia/f1a1bc5f-bdff-42f8-9ca8-1a0fb1d5094f/MSS1210.pdf) and its 12.3 mm maximum body width/length for clearance. The capacitor STEP represents the [Panasonic part's](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-smd/models/EEEFK1V470P) Ø6.3 × 5.8 mm case with a 6.6 mm square base. The SOT-23-5 and TSSOP-14 package identifications follow the [Microchip MCP1401/2](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/20002052D.pdf) and [TI SN74LVC07A](https://www.ti.com/lit/ds/symlink/sn74lvc07a.pdf) drawings. Heights of generic passives are model values; check the ordered part for enclosure fit. No hand-drawn placeholder remains in the rounded board's new attachments.
+
+**Intentional exclusions.** `H1`–`H4` are NPTH mounts, `TP1`–`TP3` are exposed probe pads, and `1SJ1`–`8SJ1` are solder-only jumpers. `1R15`–`4R15` are native DNP LC bypass lands. `U2` and `1R13`–`8R13` are legacy text-marked optional/DNP references; their embedded models and board attributes remain unchanged. The fitted-assembly GLB omits these references. Native PNGs of the exact PCB can show the nine text-only DNP model bodies. The four `JP1` headers are included; removable shunts, plugs, cables, mounting hardware, and enclosure are not modeled.
 
 **Fabrication holds:** finish routing and root schematic synchronization; resolve J4 drill/slot clearances and library/padstack/DFM issues; verify real connector/plug and enclosure geometry with tolerances and mounting hardware; qualify power, thermal, LC transient behavior, and antenna in the final assembly. No Gerbers or manufacturing approvals are included.
 
-PCB SHA-256: `18171e200a4af396b2cc23fad1ef0160511924120b5e009721d819b1225d1c12`.
+PCB SHA-256: `4e3b5df2497947eafcaee25e324860f1f58b1549abc85890ccc5f98e829ab200`.

@@ -487,6 +487,55 @@ def build_extended(compact):
     return board[:-2] + '\t' + '\n\t'.join(extra) + '\n)\n'
 
 
+RECTANGULAR_MODEL_ASSETS = {
+    'C_0603_1608Metric.step': '4857b3dc717675bf1fb22edda622ac3b3ae03cf44d81eefaf3fa3ba3a86d84c1',
+    'C_0805_2012Metric.step': '9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c',
+    'C_1210_3225Metric.step': 'f8510481c5044113cf49b0fa6dd54ddab9224508bd6808e1afab8ef0cefdefc9',
+    'CP_Elec_6.3x5.8.step': '887e13de4f738fc711dad723623bb52ad8f0688a7e6c9319c5394b960618fff2',
+    'L_Coilcraft_MSS1210-XXX.step': '33449a5398c549222da7af8016d7fbf48117f8d00baf26535fa712b40a038e4c',
+    'R_0603_1608Metric.step': '1875571c326d0d9e96f36b4efeb8094068ef7619f0a449c781caf0b49c2e5861',
+    'SOT-23-5.step': '3b70f1b6dd947543fda90b947f91f2e2804766c39b78e56c87f1448dfd575ed8',
+    'TSSOP-14_4.4x5mm_P0.65mm.step': 'cdbbd80db416d25e6b4037b6fc28fa83f9e25106ab768cc4e14afdfb20b7c8e8',
+    'LICENSE.md': '45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f',
+}
+
+
+def attach_rectangular_models(board):
+    channel_parts = {
+        'L1': ('NOF_LC:L_Coilcraft_MSS1210', 'L_Coilcraft_MSS1210-XXX.step', 90),
+        'C2': ('Capacitor_SMD:CP_Elec_6.3x5.8', 'CP_Elec_6.3x5.8.step', 180),
+        'U2': ('Package_TO_SOT_SMD:SOT-23-5', 'SOT-23-5.step', 180),
+        'C5': ('Capacitor_SMD:C_0805_2012Metric', 'C_0805_2012Metric.step', 0),
+        'C6': ('Capacitor_SMD:C_0603_1608Metric', 'C_0603_1608Metric.step', 0),
+        'C7': ('Capacitor_SMD:C_1210_3225Metric', 'C_1210_3225Metric.step', 0),
+        'R14': ('Resistor_SMD:R_0603_1608Metric', 'R_0603_1608Metric.step', 0),
+    }
+    parts = {ch + part: spec for ch in DC_PWM for part, spec in channel_parts.items()}
+    parts.update({ref: (lib_id, lib_id.split(':')[1] + '.step', 0)
+                  for ref, (_, lib_id, _) in SHARED_PARTS.items()})
+    placed = footprints(board)
+    for ref, (lib_id, name, rz) in parts.items():
+        old = placed[ref]
+        require(field(old, 'footprint') == lib_id, f'Unexpected model footprint: {ref}')
+        require(name in RECTANGULAR_MODEL_ASSETS, f'Unpinned model: {name}')
+        models = [e for k, e in children(old) if k == 'model']
+        path = '${KIPRJMOD}/models/' + name
+        if ref in SHARED_PARTS:
+            # Keep the original stock transforms; only replace the external path.
+            stock = '${KICAD9_3DMODEL_DIR}/' + lib_id.split(':')[0] + '.3dshapes/' + name
+            require([field(e, 'model') for e in models] == [stock], f'Unexpected original model: {ref}')
+            new = replace_once(old, models[0], replace_once(models[0], stock, path))
+        else:
+            require(not models, f'Refusing to replace an existing model: {ref}')
+            # Align L1's Y-axis lands, C2's negative stripe and U2's B.Cu lead rows.
+            model = (f'(model "{path}" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) '
+                     f'(rotate (xyz 0 0 {rz})))')
+            closing_line = old.rindex('\n')
+            new = old[:closing_line] + '\n ' + model + old[closing_line:]
+        board = replace_once(board, old, new)
+    return board
+
+
 def build_rectangular(extended):
     """Generate the rounded M3 board and its connector-centered cells."""
     # R4 through three points, clockwise from the top edge. Within each corner
@@ -585,7 +634,7 @@ def build_rectangular(extended):
             at = (f'{x + Decimal("5.9125")} 134.75 90' if ch in DC_PWM else f'{x} 84.55 0')
         if at:
             board = replace_once(board, expr, re.sub(r'\(at [^)]+\)', f'(at {at})', expr, count=1))
-    return board
+    return attach_rectangular_models(board)
 
 
 def pin_locations(symbols, libraries):
@@ -890,14 +939,21 @@ def main():
         require(all(after[ref] == before[ref] for ref in CONNECTORS), "Connector overlay changed")
         artifacts = {SOURCE_BOARD: build_rectangular(extended) if args.rectangular else extended,
                      "NotOnlyFans.kicad_dru": MOUNT_RULES}
-    if not args.check:
-        out.mkdir(parents=True, exist_ok=True)
-    for name, text in artifacts.items():
+    outputs = {name: text.encode() for name, text in artifacts.items()}
+    if args.rectangular:
+        for name, digest in RECTANGULAR_MODEL_ASSETS.items():
+            path = f'models/{name}'
+            data = (RECTANGULAR_DIR / path).read_bytes()
+            require(sha256(data).hexdigest() == digest, f'Unexpected KiCad model asset revision: {path}')
+            if args.check or out.resolve() != RECTANGULAR_DIR:
+                outputs[path] = data
+    for name, data in outputs.items():
         output = out / name
         if args.check:
-            require(output.read_bytes() == text.encode(), f"Generated artifact differs: {output}")
+            require(output.read_bytes() == data, f"Generated artifact differs: {output}")
         else:
-            output.write_bytes(text.encode())
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(data)
     counts = report["variant_counts"]
     if args.extended or args.rectangular:
         counts = {**counts, "footprints": counts["footprints"] + 4,

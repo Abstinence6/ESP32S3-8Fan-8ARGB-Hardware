@@ -109,7 +109,7 @@ class RectangularPlacement(unittest.TestCase):
         for ref, xyz in expected.items():
             self.assertEqual(pose(self.after[ref]), (*mixed.pos(xyz), '(layer "F.Cu")'), ref)
 
-    def test_move_only_preserves_footprint_geometry_net_and_models(self):
+    def test_preserves_footprint_geometry_nets_and_inherited_embedded_models(self):
         self.assertEqual(self.after.keys(), self.before.keys())
         self.assertTrue(all(self.before[r] != self.after[r] for r in mixed.CONNECTORS))
         for ref, old in self.before.items():
@@ -117,13 +117,42 @@ class RectangularPlacement(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertEqual(local_pads(new), local_pads(old))
                 self.assertEqual(pose(new)[-1], pose(old)[-1])
-                stable = lambda part: [e for k, e in mixed.children(part) if k not in {'at', 'pad', 'property', 'fp_text'}]
+                stable = lambda part: [e for k, e in mixed.children(part)
+                                       if k not in {'at', 'pad', 'property', 'fp_text', 'model'}
+                                       or (k == 'model' and mixed.field(e, k).startswith('kicad-embed://'))]
                 self.assertEqual(stable(new), stable(old))
         self.assertFalse({k for k, _ in mixed.children(self.board)} & {'segment', 'arc', 'via'})
         self.assertEqual([e for k, e in mixed.children(self.board) if k in {'setup', 'layers', 'embedded_files'}],
                          [e for k, e in mixed.children(self.ears) if k in {'setup', 'layers', 'embedded_files'}])
         with self.assertRaisesRegex(ValueError, 'Connector .+ pose'):
             measure(self.board)  # Mutable poses are never silently accepted by legacy gates.
+
+    def test_populated_packages_have_portable_models(self):
+        no_package = ({f'H{i}' for i in '1234'} | {f'TP{i}' for i in '123'}
+                      | {f'{i}SJ1' for i in '12345678'} | {f'{i}R15' for i in '1234'})
+        embedded, = (e for k, e in mixed.children(self.board) if k == 'embedded_files')
+        names = {mixed.field(e, 'name') for k, e in mixed.children(embedded) if k == 'file'}
+        for ref, footprint in self.after.items():
+            with self.subTest(ref=ref):
+                models = [mixed.field(e, k) for k, e in mixed.children(footprint) if k == 'model']
+                if ref in no_package:
+                    self.assertFalse(models)
+                else:
+                    self.assertEqual(len(models), 1)
+                    path = models[0]
+                    if path.startswith('kicad-embed://'):
+                        self.assertIn(path.removeprefix('kicad-embed://'), names)
+                    else:
+                        self.assertTrue(path.startswith('${KIPRJMOD}/models/'), path)
+                        step = mixed.RECTANGULAR_DIR / path.removeprefix('${KIPRJMOD}/')
+                        self.assertTrue(step.read_bytes().startswith(b'ISO-10303-21;'), path)
+
+    def test_stock_model_rotations_match_the_lands(self):
+        for ch in '1234':
+            for part, angle in (('L1', 90), ('C2', 180), ('U2', 180)):
+                with self.subTest(ref=ch+part):
+                    model, = (e for k, e in mixed.children(self.after[ch+part]) if k == 'model')
+                    self.assertEqual(dict(mixed.children(model))['rotate'], f'(rotate (xyz 0 0 {angle}))')
 
     def test_actual_port_tip_planes_and_reflected_bank_pitch(self):
         entries = self.stats['mechanical']['entry_by_ref']
