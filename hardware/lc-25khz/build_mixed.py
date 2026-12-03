@@ -536,8 +536,8 @@ def attach_rectangular_models(board):
     return board
 
 
-def build_rectangular(extended):
-    """Generate the rounded M3 board and its connector-centered cells."""
+def rectangular_placement(extended):
+    """Generate the rounded M3 board before the production silk overlay."""
     # R4 through three points, clockwise from the top edge. Within each corner
     # the diagonal sample is R*(1-1/sqrt(2)) from the old sharp corner.
     inset = Decimal('1.171573')
@@ -635,6 +635,18 @@ def build_rectangular(extended):
         if at:
             board = replace_once(board, expr, re.sub(r'\(at [^)]+\)', f'(at {at})', expr, count=1))
     return attach_rectangular_models(board)
+
+
+def build_rectangular(extended):
+    return rectangular_artifacts(extended)[SOURCE_BOARD]
+
+
+def rectangular_artifacts(extended):
+    from rectangular_silk import rectangular_art, reference_map
+
+    board, artwork = rectangular_art(rectangular_placement(extended))
+    return {SOURCE_BOARD: board, "NotOnlyFans.kicad_dru": MOUNT_RULES,
+            "silk-reference-map.tsv": reference_map(artwork)}
 
 
 def pin_locations(symbols, libraries):
@@ -937,8 +949,8 @@ def main():
         extended = build_extended(compact)
         before, after = map(footprints, (compact, extended))
         require(all(after[ref] == before[ref] for ref in CONNECTORS), "Connector overlay changed")
-        artifacts = {SOURCE_BOARD: build_rectangular(extended) if args.rectangular else extended,
-                     "NotOnlyFans.kicad_dru": MOUNT_RULES}
+        artifacts = rectangular_artifacts(extended) if args.rectangular else {
+            SOURCE_BOARD: extended, "NotOnlyFans.kicad_dru": MOUNT_RULES}
     outputs = {name: text.encode() for name, text in artifacts.items()}
     if args.rectangular:
         for name, digest in RECTANGULAR_MODEL_ASSETS.items():

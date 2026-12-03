@@ -61,7 +61,8 @@ class RectangularPlacement(unittest.TestCase):
             value, = (e for k, e in mixed.children(self.after[ch+'L1'])
                       if k == 'property' and mixed.field(e, k) == 'Value')
             self.assertTrue(value.startswith('(property "Value" "680uH'), value)
-        self.assertEqual(self.before['U1'], self.after['U1'])
+        self.assertEqual([(k, e) for k, e in mixed.children(self.before['U1']) if k != 'property'],
+                         [(k, e) for k, e in mixed.children(self.after['U1']) if k != 'property'])
         verify_clearance(self.stats)
 
     def test_pwm_cells_are_centered_on_connector_pairs_on_both_sides(self):
@@ -85,17 +86,6 @@ class RectangularPlacement(unittest.TestCase):
                          [(mixed.Decimal('135.5945'), mixed.Decimal(y), 0, '(layer "F.Cu")')
                           for y in ('110.5', '113')])
 
-    def test_bilateral_fan_labels_anchor_to_the_matching_bank(self):
-        labels = {(mixed.field(e, k), mixed.field(dict(mixed.children(e))['layer'], 'layer')): e
-                  for k, e in mixed.children(self.board) if k == 'gr_text'}
-        for i, ch in enumerate('12345678'):
-            x = mixed.Decimal('105.8886') + (i % 4)*mixed.Decimal('24.35')
-            for layer, (dx, y, angle) in zip(('F.SilkS', 'B.SilkS'),
-                                            [('5.9125', '134.75', 90), ('0', '137.15', 0)] if i < 4 else
-                                            [('0', '84.55', 0), ('6.0875', '96.5', 0)]):
-                label = labels['FAN'+ch, layer]
-                self.assertEqual(mixed.at_coords(label), (x+mixed.Decimal(dx), mixed.Decimal(y), angle))
-                self.assertEqual('(justify mirror)' in label, layer.startswith('B'))
 
     def test_connector_poses_match_the_previous_rectangular_board(self):
         expected = {'J1': '101.2511 98.5 -90', 'J2': '196.6011 91 0',

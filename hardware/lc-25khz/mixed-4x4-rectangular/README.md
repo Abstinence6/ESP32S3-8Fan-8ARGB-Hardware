@@ -12,7 +12,7 @@
 
 - **Front, FAN1–4:** the four ARGB `R1` resistors now share **Y = 115.45 mm**, **24.20 mm pitch**, and **0°**, starting at X = **121.40 mm**. `TP2`/`TP3` sit on the centerline of the gap between the bulk capacitor and ESP32 at X = **135.5945 mm**. `3SJ1` stays offset because the repeated position would crowd the ESP32 antenna. The main BOOT switch `SW1`, nearby `D1`, and the bottom DC `C1` row retain their previous rectangular poses.
 - **Front and back, FAN5–8:** the front `R1`/`SJ1` stacks sit on the projected centerlines of the ARGB ports. On the back, four nine-part cells repeat at the **24.35 mm** connector pitch, centered between each FAN/ARGB pair: X = **111.9761 / 136.3261 / 160.6761 / 185.0261 mm**. Each has `C1` above a centered `Q3`, five resistors in two rows, and `D3`/`D4` side by side at **Y = 93.40 mm**. All nine parts use **0°**. The shared `U7` and its supply decoupler stay put; their supply pads are **2.053 mm** apart.
-- **Silkscreen:** the top FAN labels track the matching headers or the gap between the paired ports. The mirrored bottom labels are centered on the DC fan header axes and the PWM-only cell axes. Footprint geometry and pad stacks were not edited.
+- **Silkscreen:** each face has eight separately framed, matching `FANn` and `ARGBn` subzones. This is an artwork-only overlay; see the ink coverage and exceptions below.
 - **Clearance:** coarse same-side, tall-body, and opposite-side tail minima are unchanged at **0.4950 / 0.5200 / 0.4975 mm**. All tall parts remain on F.Cu. The ESP32 pose and antenna rule area are unchanged; the projected keepout gaps remain **0.7557 mm** on top and **0.5620 mm** on bottom.
 
 ## Connector access: model plane, not pad row
@@ -29,6 +29,14 @@ All 20 connector poses are unchanged from the previous rectangular variant. The 
 
 No audited connector body or pad requires nominal PCB overhang. All individual **12 mm exterior approach probes** (projected width +1 mm per side) are outside the PCB; they miss existing components by ≥0.6725 mm and the mounting rules by ≥1.9082 mm. The adjacent fan/ARGB envelope gap is at least **1.665 mm nominal**; the expanded probes overlap by up to **0.335 mm**. These are connector-side model and projection measurements, **not** mated-plug, washer-tool, or enclosure qualification. A physical check with the chosen plug shells, latches, insertion depth, cable bend/strain relief and ring clearances is required, especially for simultaneous fan/ARGB plugs. The nominal 0.10 mm setback is not a production tolerance budget.
 
+## Ink and assembly identification
+
+- **86 front + 160 back = 246 exact references**, once per footprint on its own native silk face. Back ink is mirrored for fabrication and reads normally from the back. References include mechanics, test points, bridges and DNP footprints; Fab text does not count. Ref sizes are **0.85 mm** nominal / **0.80 mm** compact, with **0.15 mm** strokes. Borders are **0.20 mm**. `Ink` in `rectangular_silk.py` defines the sizes, obstacle clearance and minimum frame segment; changing those values requires rechecking the plots and DRC.
+- **19 crowded back references** use compact callouts farther from their bodies; use [silk-reference-map.tsv](silk-reference-map.tsv) to match ink to the footprint anchors (absolute KiCad board coordinates, not mirrored display coordinates). These are `1Q1`, `2Q1`, `3Q1`, `2R2`–`4R2`, `1R9`–`4R9`, `1R10`–`4R10`, `1R11`–`4R11`, and `3U2`. All 19 are still exact ink labels, not Fab substitutes.
+- **Front:** `FAN1`–`FAN4` / `ARGB1`–`ARGB4` frame the paired DC/PWM *ports*, not the separately placed inductor and capacitor row. `FAN1` sits just outside its rail to avoid the H4 washer reserve. `FAN5`–`FAN8` / `ARGB5`–`ARGB8` frame the PWM-only ports and their local front ARGB parts. Local open or partial outlines identify the ESP32, SATA input, USB-C, and temperature connector; they do not claim to enclose all associated circuits. `PC` and `BOOT` are local labels. The ESP32 bottom stroke and SATA outer stroke are intentionally omitted where they would pass through the reserved module and SATA housing, respectively.
+- **Back:** eight separately numbered cells include the local rear electronics. Each has a separate FAN/ARGB divider near the pad rows. The CH3 top rail is raised and interrupted at the antenna reserve. `DNP: 1R15-4R15` identifies the native bypass DNPs; legacy optional/DNP markings and all assembly attributes remain unchanged. There are 20 front pin-1 indications (`A1` on USB-C) and 18 back indications (no J1/J4 back marker; the relevant pin pads are front only).
+- **Native ink checks:** independent KiCad SVG geometry shows no mask overlap. The minimum new-ink gaps (front / back) are **0.222 / 0.222 mm** to mask openings, **0.271 / 0.229 mm** text-to-line, **0.408 / 0.369 mm** text-to-text, and **0.576 / 0.797 mm** to the plotted edge stroke. There are **149 printed rule segments**. All channel rails and dividers retain ink; local breaks keep ink off mask, existing strokes, labels, and shared reserves. A few portions near mating edges run underneath the projecting channel connector plastics on the bare PCB rather than crossing a pad or board edge.
+
 ## Rebuild and verification
 
 ```sh
@@ -41,7 +49,7 @@ python3 -m unittest discover -s hardware/lc-25khz -v
 
 **KiCad 10.0.8** native readback: the outline exports as four R4, 90° arcs tangent to four straight lines. The board has 246 footprints (50 moved) and 708 pads including mechanics, eight total NPTH (four M3, two SATA locators, two USB locators), and zero routing. All 242 existing position records match saved poses; all 704 prior IPC-D-356 records match the baselines after the placement transformation, including pin/net, pad size/local angle, drill/plating, access, and mask. Pad XY matches the saved placement within IPC quantization. The exact 135 named nets and both native channel XML parity checks are unchanged. Copper-pad keepout challenges were detected separately on both faces.
 
-The candidate, previous rectangular, compact and ears have identical native DRC fingerprints (type, severity, message and object UUIDs): **4 pre-existing J4 hole-clearance errors + 199 library warnings + 27 padstack warnings**. All still have **499 unrouted connections**. No DRC waiver or fabrication release was made.
+The silk update has **zero new or resolved DRC fingerprints** against the immediate pre-ink rounded PCB using KiCad 10.0.8 (type, severity, message and object UUIDs): **4 pre-existing J4 hole-clearance errors + 199 library warnings + 27 padstack warnings**, and **499 unrouted connections**. The native position and IPC-D-356 records match. Removing the overlay reverses to the pre-ink rounded board; both other variants remain byte-identical. No DRC waiver or fabrication release was made.
 
 ## 3D model coverage
 
@@ -64,4 +72,4 @@ All **218 fitted package footprints** in the nominal LC assembly have a linked, 
 
 **Fabrication holds:** finish routing and root schematic synchronization; resolve J4 drill/slot clearances and library/padstack/DFM issues; verify real connector/plug and enclosure geometry with tolerances and mounting hardware; qualify power, thermal, LC transient behavior, and antenna in the final assembly. No Gerbers or manufacturing approvals are included.
 
-PCB SHA-256: `4e3b5df2497947eafcaee25e324860f1f58b1549abc85890ccc5f98e829ab200`.
+PCB SHA-256: `2b5999d5cbc6804648b31de06e31c5794948eefa190127f4744ce7bb37fcceaa`.
