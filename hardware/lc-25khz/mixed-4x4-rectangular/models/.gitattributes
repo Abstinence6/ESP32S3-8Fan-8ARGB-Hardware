@@ -1,0 +1,3 @@
+# Retain the byte identity of the vendored KiCad sources.
+*.step -text
+LICENSE.md text eol=lf

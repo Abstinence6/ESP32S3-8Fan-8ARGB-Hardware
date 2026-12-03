@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="990" viewBox="82 44 133 117">
+<title>LC25 4+4 extended: mounting and individual mating envelopes</title>
+<g font-family="system-ui,sans-serif" stroke-width="0.22">
+<rect x="82" y="44" width="133" height="117" fill="#f8fbfc"/>
+<text x="86.0000" y="50.0000" font-size="3.2" text-anchor="start" fill="#163044">LC25 4+4 extended  /  116.20 × 69.85 mm</text>
+<text x="86.0000" y="54.0000" font-size="2.15" text-anchor="start" fill="#163044">TOP · nominal XY · UNROUTED / NOT FOR FABRICATION</text>
+<polygon points="92.4011,70.0786 204.6011,70.0786 206.6011,72.0786 206.6011,81.0036 198.6011,85.5036 198.6011,124.5036 206.6011,129.0036 206.6011,137.9286 204.6011,139.9286 92.4011,139.9286 90.4011,137.9286 90.4011,129.0036 98.4011,124.5036 98.4011,85.5036 90.4011,81.0036 90.4011,72.0786" fill="#dceae6" stroke="#114d49" stroke-width="0.35"/>
+<line x1="98.4011" y1="72.0786" x2="98.4011" y2="137.9286" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="98.4011" y1="137.9286" x2="100.4011" y2="139.9286" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="100.4011" y1="70.0786" x2="98.4011" y2="72.0786" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="100.4011" y1="139.9286" x2="196.6011" y2="139.9286" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="196.6011" y1="70.0786" x2="100.4011" y2="70.0786" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="196.6011" y1="139.9286" x2="198.6011" y2="137.9286" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="198.6011" y1="72.0786" x2="196.6011" y2="70.0786" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<line x1="198.6011" y1="137.9286" x2="198.6011" y2="72.0786" stroke="#516d69" stroke-dasharray="0.6 0.45"/>
+<text x="116.0000" y="92.6500" font-size="1.7" text-anchor="middle" fill="#163044">1C2</text>
+<rect x="111.25" y="88.4" width="9.5000" height="7.2000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="100.0711" y="139.9286" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="106.1511" y="146.6286" font-size="1.75" text-anchor="middle" fill="#01739a">FAN1</text>
+<rect x="101.0711" y="128.90359999999998" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="112.0511" y="139.9286" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="118.4811" y="146.6286" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB1</text>
+<rect x="113.05109999999999" y="128.90359999999998" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<text x="120.5000" y="126.9000" font-size="1.7" text-anchor="middle" fill="#163044">1JP1</text>
+<rect x="117.95" y="124.8" width="5.1000" height="2.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="128.0000" y="93.0500" font-size="1.7" text-anchor="middle" fill="#163044">1L1</text>
+<rect x="121.45" y="85.95" width="13.1000" height="12.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="121.1500" y="120.8500" font-size="1.7" text-anchor="middle" fill="#163044">2C2</text>
+<rect x="116.4" y="116.60000000000001" width="9.5000" height="7.2000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="124.2711" y="139.9286" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="130.3511" y="146.6286" font-size="1.75" text-anchor="middle" fill="#01739a">FAN2</text>
+<rect x="125.2711" y="128.90359999999998" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="136.2511" y="139.9286" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="142.6811" y="146.6286" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB2</text>
+<rect x="137.2511" y="128.90359999999998" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<text x="144.7000" y="126.9000" font-size="1.7" text-anchor="middle" fill="#163044">2JP1</text>
+<rect x="142.14999999999998" y="124.8" width="5.1000" height="2.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="133.1500" y="122.5500" font-size="1.7" text-anchor="middle" fill="#163044">2L1</text>
+<rect x="126.60000000000001" y="115.45" width="13.1000" height="12.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="145.3500" y="120.8500" font-size="1.7" text-anchor="middle" fill="#163044">3C2</text>
+<rect x="140.6" y="116.60000000000001" width="9.5000" height="7.2000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="148.4711" y="139.9286" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="154.5511" y="146.6286" font-size="1.75" text-anchor="middle" fill="#01739a">FAN3</text>
+<rect x="149.47109999999998" y="128.90359999999998" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="160.4511" y="139.9286" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="166.8811" y="146.6286" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB3</text>
+<rect x="161.45110000000003" y="128.90359999999998" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<text x="168.9000" y="126.9000" font-size="1.7" text-anchor="middle" fill="#163044">3JP1</text>
+<rect x="166.35" y="124.8" width="5.1000" height="2.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="157.3500" y="122.5500" font-size="1.7" text-anchor="middle" fill="#163044">3L1</text>
+<rect x="150.79999999999998" y="115.45" width="13.1000" height="12.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="169.5500" y="120.8500" font-size="1.7" text-anchor="middle" fill="#163044">4C2</text>
+<rect x="164.8" y="116.60000000000001" width="9.5000" height="7.2000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="172.6711" y="139.9286" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="178.7511" y="146.6286" font-size="1.75" text-anchor="middle" fill="#01739a">FAN4</text>
+<rect x="173.6711" y="128.90359999999998" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="184.6511" y="139.9286" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="191.0811" y="146.6286" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB4</text>
+<rect x="185.6511" y="128.90359999999998" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<text x="193.1000" y="126.9000" font-size="1.7" text-anchor="middle" fill="#163044">4JP1</text>
+<rect x="190.54999999999998" y="124.8" width="5.1000" height="2.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<text x="181.5500" y="122.5500" font-size="1.7" text-anchor="middle" fill="#163044">4L1</text>
+<rect x="175.0" y="115.45" width="13.1000" height="12.9000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="100.0711" y="58.0786" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="106.1511" y="64.7786" font-size="1.75" text-anchor="middle" fill="#01739a">FAN5</text>
+<rect x="101.0711" y="70.30359999999999" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="111.5911" y="58.0786" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="118.0211" y="64.7786" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB5</text>
+<rect x="112.5911" y="70.30359999999999" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<rect x="124.2711" y="58.0786" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="130.3511" y="64.7786" font-size="1.75" text-anchor="middle" fill="#01739a">FAN6</text>
+<rect x="125.2711" y="70.30359999999999" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="135.7911" y="58.0786" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="142.2211" y="64.7786" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB6</text>
+<rect x="136.7911" y="70.30359999999999" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<rect x="148.4711" y="58.0786" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="154.5511" y="64.7786" font-size="1.75" text-anchor="middle" fill="#01739a">FAN7</text>
+<rect x="149.47109999999998" y="70.30359999999999" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="159.9911" y="58.0786" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="166.4211" y="64.7786" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB7</text>
+<rect x="160.99110000000002" y="70.30359999999999" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<rect x="172.6711" y="58.0786" width="12.1600" height="12.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="178.7511" y="64.7786" font-size="1.75" text-anchor="middle" fill="#01739a">FAN8</text>
+<rect x="173.6711" y="70.30359999999999" width="10.1600" height="10.8000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="184.1911" y="58.0786" width="12.8600" height="12.0000" fill="#6645a4" fill-opacity="0.13" stroke="#6645a4"/>
+<text x="190.6211" y="64.7786" font-size="1.75" text-anchor="middle" fill="#6645a4">RGB8</text>
+<rect x="185.1911" y="70.30359999999999" width="10.8600" height="10.8000" fill="#6645a4" fill-opacity="0.45" stroke="#6645a4"/>
+<text x="127.7500" y="111.9500" font-size="1.7" text-anchor="middle" fill="#163044">C2</text>
+<rect x="123.10000000000001" y="107.7" width="9.3000" height="7.2000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="86.0011" y="89.3536" width="12.0000" height="34.0000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="92.0011" y="107.0536" font-size="1.75" text-anchor="middle" fill="#01739a">SATA</text>
+<rect x="98.0011" y="90.3536" width="12.5000" height="32.0000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="198.6011" y="86.5236" width="12.0000" height="12.1600" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="204.6011" y="93.3036" font-size="1.75" text-anchor="middle" fill="#01739a">PC</text>
+<rect x="187.4511" y="87.5236" width="10.8000" height="10.1600" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="198.6011" y="112.4536" width="12.0000" height="9.9000" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="204.6011" y="118.1036" font-size="1.75" text-anchor="middle" fill="#01739a">TEMP</text>
+<rect x="190.6511" y="113.4536" width="7.6000" height="7.9000" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="198.8511" y="99.5336" width="12.0000" height="10.9400" fill="#01739a" fill-opacity="0.13" stroke="#01739a"/>
+<text x="204.8511" y="105.7036" font-size="1.75" text-anchor="middle" fill="#01739a">USB-C</text>
+<rect x="190.6711" y="100.18360000000001" width="8.1800" height="9.6400" fill="#01739a" fill-opacity="0.45" stroke="#01739a"/>
+<rect x="116.7181" y="101.20360000000001" width="6.0000" height="7.6000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<rect x="138.7891" y="95.4766" width="26.0000" height="19.0000" fill="#668c80" fill-opacity="0.35" stroke="#668c80"/>
+<circle cx="95.4011" cy="75.0786" r="4.53" stroke="#95600f" fill="#f2c367" fill-opacity="0.55"/>
+<circle cx="95.4011" cy="75.0786" r="1.6" stroke="#95600f" fill="#f8fbfc"/>
+<text x="95.4011" y="78.6286" font-size="1.7" text-anchor="middle" fill="#163044">H1</text>
+<circle cx="201.6011" cy="75.0786" r="4.53" stroke="#95600f" fill="#f2c367" fill-opacity="0.55"/>
+<circle cx="201.6011" cy="75.0786" r="1.6" stroke="#95600f" fill="#f8fbfc"/>
+<text x="201.6011" y="78.6286" font-size="1.7" text-anchor="middle" fill="#163044">H2</text>
+<circle cx="201.6011" cy="134.9286" r="4.53" stroke="#95600f" fill="#f2c367" fill-opacity="0.55"/>
+<circle cx="201.6011" cy="134.9286" r="1.6" stroke="#95600f" fill="#f8fbfc"/>
+<text x="201.6011" y="138.4786" font-size="1.7" text-anchor="middle" fill="#163044">H3</text>
+<circle cx="95.4011" cy="134.9286" r="4.53" stroke="#95600f" fill="#f2c367" fill-opacity="0.55"/>
+<circle cx="95.4011" cy="134.9286" r="1.6" stroke="#95600f" fill="#f8fbfc"/>
+<text x="95.4011" y="138.4786" font-size="1.7" text-anchor="middle" fill="#163044">H4</text>
+<text x="86.0000" y="156.0000" font-size="1.8" text-anchor="start" fill="#163044">Dashed = compact edge · amber = paired-face M3 keepout · blue/violet = individual 12 mm entry probes</text>
+<text x="86.0000" y="159.2000" font-size="1.8" text-anchor="start" fill="#163044">Side ports retain the original edge plane, 8 mm behind the ear tips. Overlapping probes do not qualify simultaneous plugs.</text>
+</g></svg>
