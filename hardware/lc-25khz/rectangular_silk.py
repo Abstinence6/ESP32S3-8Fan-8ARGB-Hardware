@@ -8,6 +8,12 @@ from build_mixed import CONNECTORS, at_coords, children, field, footprints, repl
 from check_mixed_placement import bounds, corners, envelope, numbers, rounded_outline, rounded_setback, transform, world
 
 
+CHANNEL_PITCH = 24.35
+HALF_FRAME = 11.4
+DC_CENTER = 111.8611
+PWM_CENTER = 112.0911
+
+
 @dataclass(frozen=True)
 class Ink:
     reference: float = 0.85
@@ -16,7 +22,6 @@ class Ink:
     line_stroke: float = 0.20
     gap: float = 0.22
     edge: float = 0.45
-    min_segment: float = 1.0
 
 
 def expand(box, d):
@@ -31,21 +36,19 @@ def overlap(a, b):
 def text_box(text, x, y, angle, size, stroke):
     # Conservative centered KiCad stroke-font envelope for the uppercase ASCII used here.
     w = (len(text)*1.02*size + stroke)/2
-    h = .60*size + stroke/2
+    h = (.45 if is_port_header(text) else .60)*size + stroke/2
     if angle:
         w, h = h, w
     return x-w, y-h, x+w, y+h
 
 
-def free_intervals(lo, hi, forbidden, minimum):
-    for start, end in sorted(forbidden):
-        if end <= lo or start >= hi:
-            continue
-        if start-lo >= minimum:
-            yield lo, start
-        lo = max(lo, end)
-    if hi-lo >= minimum:
-        yield lo, hi
+def is_port_header(text):
+    # Plain uppercase/digit glyphs; no punctuation, accents or descenders.
+    return re.fullmatch(r'(FAN|ARGB)[1-8]', text) is not None
+
+
+def port_center(ch):
+    return (DC_CENTER if ch <= 4 else PWM_CENTER) + ((ch-1) % 4)*CHANNEL_PITCH
 
 
 class Artwork:
@@ -55,6 +58,7 @@ class Artwork:
         self.items = footprints(board)
         self.line_obstacles = defaultdict(list)
         self.grid = defaultdict(list)
+        self.port_overhangs = defaultdict(list)
         self.parts, self.pins, self.refs, self.strokes, self.markers = {}, {}, {}, {}, {}
         self.labels = {}
         self.legend = {}
@@ -86,9 +90,12 @@ class Artwork:
         x, y = loc[:2]
         angle = loc[2] if len(loc) == 3 else 0
         self.parts[ref] = (side, body, x, y)
-        # Channel borders may run below an unbroken plastic housing on a bare
-        # board; mask, legacy ink and shared blocks remain hard obstacles.
+        # Channel borders may pass below port overhangs, but never through mask,
+        # inherited ink or the shared reserves.
         self.reserve(side, body, paint_under=(ref[0].isdigit() or ref in CONNECTORS and ref != 'J1'))
+        if re.fullmatch(r'[1-4]J[12]', ref):
+            for cell in self.cells(side, body):
+                self.port_overhangs[cell].append(body)
         for kind, expr in children(fp):
             f = dict(children(expr))
             if kind == 'pad':
@@ -126,16 +133,17 @@ class Artwork:
                 local = bounds(numbers(f[k]) for k in ('start', 'end'))
             self.reserve(side, transform(expand(local, w/2), x, y, angle))
 
-    def clear(self, side, box):
+    def clear(self, side, box, *, under_ports=False):
         padded = expand(box, self.ink.gap)
-        return (not any(overlap(padded, b) for cell in self.cells(side, padded) for b in self.grid[cell])
+        return (not any(overlap(padded, b) for cell in self.cells(side, padded) for b in self.grid[cell]
+                        if not (under_ports and b in self.port_overhangs[cell]))
                 and all(rounded_setback(p, self.contour) >= self.ink.edge for p in corners(box)))
 
-    def try_text(self, key, label, side, x, y, angle=0, size=None):
+    def try_text(self, key, label, side, x, y, angle=0, size=None, *, under_ports=False):
         x, y = round(x, 4), round(y, 4)
         size = size or self.ink.reference
         box = text_box(label, x, y, angle, size, self.ink.text_stroke)
-        if not self.clear(side, box):
+        if not self.clear(side, box, under_ports=under_ports):
             return None
         mirror = ' (justify mirror)' if side == 'B' else ''
         self.added.append(f'(gr_text "{label}" (at {x:.4f} {y:.4f} {angle}) (layer "{side}.SilkS") '
@@ -156,35 +164,23 @@ class Artwork:
                 return found
         return None
 
-    def rule(self, key, side, start, end):
+    def whole_rule(self, key, side, start, end):
         axis = 0 if start[1] == end[1] else 1
         fixed = start[1-axis]
-        require(fixed == end[1-axis], f'Non-rectangular stroke: {key}')
         a, b = start[axis], end[axis]
-        pad = self.ink.gap+self.ink.line_stroke/2+.002  # saved coordinates are quantized
-        forbidden = []
-        for box in self.line_obstacles[side]:
-            box = expand(box, pad)
-            if box[1-axis] <= fixed <= box[3-axis]:
-                forbidden.append((box[axis], box[axis+2]))
-        def xy(n):
-            return (n, fixed) if axis == 0 else (fixed, n)
-        segments = list(free_intervals(a, b, forbidden, self.ink.min_segment))
-        for i, (lo, hi) in enumerate(segments):
-            (x, y), (u, v) = xy(lo), xy(hi)
-            box = expand((x, y, u, v), self.ink.line_stroke/2)
-            require(all(rounded_setback(p, self.contour) >= self.ink.edge for p in corners(box)),
-                    f'Stroke beyond safe outline: {key}')
-            self.added.append(f'(gr_line (start {x:.4f} {y:.4f}) (end {u:.4f} {v:.4f}) '
-                              f'(stroke (width {self.ink.line_stroke}) (type solid)) '
-                              f'(layer "{side}.SilkS") (uuid "{art_id(f"{key}/{i}")}"))')
+        require(fixed == end[1-axis] and a < b, f'Invalid straight stroke: {key}')
+        x, y, u, v = (round(n, 4) for n in (*start, *end))
+        box = expand((x, y, u, v), self.ink.line_stroke/2)
+        require(all(rounded_setback(p, self.contour) >= self.ink.edge for p in corners(box)),
+                f'Stroke beyond safe outline: {key}')
+        require(not any(overlap(expand(box, self.ink.gap), obstacle) for obstacle in self.line_obstacles[side]),
+                f'Blocked silk rule: {key}')
+        self.added.append(f'(gr_line (start {x:.4f} {y:.4f}) (end {u:.4f} {v:.4f}) '
+                          f'(stroke (width {self.ink.line_stroke}) (type solid)) '
+                          f'(layer "{side}.SilkS") (uuid "{art_id(f"{key}/0")}"))')
         self.strokes[key] = {'axis': 'X' if axis == 0 else 'Y', 'fixed': fixed,
-                             'nominal': [a, b], 'kept': segments}
-
-    def rectangle(self, key, side, x, y, u, v):
-        for name, a, b in [('top', (x, y), (u, y)), ('bottom', (x, v), (u, v)),
-                           ('left', (x, y), (x, v)), ('right', (u, y), (u, v))]:
-            self.rule(f'{key}/{name}', side, a, b)
+                             'nominal': [a, b], 'kept': [(a, b)]}
+        self.reserve(side, box, paint_under=True)
 
 
 def art_id(key):
@@ -192,54 +188,46 @@ def art_id(key):
 
 
 def channel_art(art):
-    for side in 'FB':
-        for i in range(1, 9):
-            ch = str(i)
-            dc = i <= 4
-            x = 105.8886 + ((i-1) % 4)*24.35
-            rgb = x + (11.945 if dc else 12.405)
-            pair = (x+rgb)/2
+    # Deliberately open frames at the ports, not outlines of the entire circuits.
+    # Each bank uses one template: cap Y, outer-return end, divider end, header Y.
+    for side, first, cap, end, divider, baseline in (
+            ('F', 1, 138.85, 135.05, 133.25, 137.25),
+            ('F', 5, 71.15, 75.25, 81.85, 81.90),
+            ('B', 1, 139.35, 138.25, 134.70, 138.48),
+            ('B', 5, 71.15, 78.15, 78.15, 75.55)):
+        for ch in range(first, first+4):
             key = f'{side}/CH{ch}'
-            if dc:
-                y = 124.5 if side == 'F' else (101.15 if i == 3 else 102.8)
-                v, label_y = 138.90, 136.85
-                divider = (126.15, v) if side == 'F' else (132.0, v)
-                mode_y = 104.0
-                left, right = x-(8.8 if i == 1 else 4.7), x+(17.85 if i == 4 else 18.65)
-                if side == 'F':
-                    left = 100.36 if i == 1 else x-6.4
-                    right = 196.7 if i == 4 else x+17.0
-            else:
-                y, v = (71.10, 87.2) if side == 'F' else (71.10, 98.15)
-                label_y = 82.65 if side == 'F' else 75.8
-                divider = (y, 81.7) if side == 'F' else (y, 79.0)
-                mode_y = 86.2 if side == 'F' else 72.6
-                left, right = x-5.85, x+18.0
-                if side == 'F':
-                    left = 100.36 if i == 5 else x-6.3
-                    right = 196.7 if i == 8 else x+17.35
-            for label, cx in [('FAN'+ch, x), ('ARGB'+ch, rgb)]:
-                if dc and side == 'F':
-                    if i == 1 and label == 'FAN1':  # The corner washer owns the outside slot.
-                        found = art.nearby(f'{key}/{label}', label, side, 98.4, 127.4, 1.5, .85)
-                    else:
-                        cx = x-5.9125 if label.startswith('FAN') else x+5.9125
-                        found = art.try_text(f'{key}/{label}', label, side, cx, 135.0, 90, .80)
-                else:
-                    found = art.nearby(f'{key}/{label}', label, side, cx, label_y, 2.65, .95)
-                require(found, f'No room for {side}:{label}')
-            if not (dc and side == 'F'):
-                mode = f'CH{ch} ' + ('DC/PWM' if dc else 'PWM')
-                title = art.nearby(f'{key}/title', mode, side, pair, mode_y, 3.5, .92)
-                if not title and dc:
-                    title = art.nearby(f'{key}/title', mode, side, pair, 134.9, 4.0, .82)
-                require(title, f'No room for {side}:{mode}')
-            yield key, side, left, y, right, v, pair, divider
+            mid = port_center(ch)
+            left, right = mid-HALF_FRAME, mid+HALF_FRAME
+            art.whole_rule(f'{key}/cap', side, (left, cap), (right, cap))
+            for name, x, stop in [('left', left, end), ('right', right, end), ('FAN-ARGB', mid, divider)]:
+                a, b = sorted((cap, stop))
+                art.whole_rule(f'{key}/{name}', side, (x, a), (x, b))
+            for name, x in [('FAN', mid-HALF_FRAME/2), ('ARGB', mid+HALF_FRAME/2)]:
+                label = f'{name}{ch}'
+                # Front DC ink is under the mating overhang on the bare board.
+                require(art.try_text(f'{key}/{label}', label, side, x, baseline, size=1.0,
+                                     under_ports=side == 'F' and first == 1),
+                        f'Blocked silk header: {side}:{label}')
+
+
+def dc_connector_references(art):
+    # Put the literal connector refs on the same centerlines as the front DC headers.
+    for ch in range(1, 5):
+        for port, sign in [(1, -1), (2, 1)]:
+            ref = f'{ch}J{port}'
+            where = art.try_text(f'ref/{ref}', ref, 'F', port_center(ch)+sign*HALF_FRAME/2, 135.55,
+                                 under_ports=True)
+            require(where, f'Blocked front DC connector reference: {ref}')
+            art.refs[ref] = ('F', *where)
 
 
 def place_references(art):
+    dc_connector_references(art)
     groups = defaultdict(list)
     for ref, (side, body, x, y) in art.parts.items():
+        if ref in art.refs:
+            continue
         bank = ('DC' if ref[0] in '1234' else 'PWM') if ref[0].isdigit() else 'shared'
         groups[(side, bank, ref if bank == 'shared' else ref[1:])].append((ref, body, x, y))
     # Do the crowded electronics before mounts and tall/easy parts; use a shared
@@ -310,30 +298,30 @@ def place_references(art):
 def rectangular_art(board, ink=Ink()):
     """Return rendered artwork and a machine-readable inventory (no routing edits)."""
     art = Artwork(board, ink)
-    channels = list(channel_art(art))
+    channel_art(art)
     for ref in sorted(art.pins):
         px, py = art.pins[ref]
         for side in ('F', 'B') if ref != 'J1' and ref != 'J4' else ('F',):
-            if where := art.nearby(f'{side}/pin/{ref}', 'A1' if ref == 'J4' else '1', side,
-                                   px, py, 2.9, ink.compact):
-                art.markers[side, ref] = where
-    for label, x, y in [('SATA IN', 106.2, 100.8), ('PC', 196.9, 83.9), ('USB-C', 199.7, 98.0),
-                        ('TEMP', 199.5, 123.1), ('ESP32', 156.8, 94.0), ('BOOT', 120.4, 100),
-                        ('FAN1-4 DC/PWM', 112, 110.6), ('DNP: 1R15-4R15', 149.0, 100.2)]:
-        side = 'B' if label.startswith('DNP') else 'F'
-        require(art.nearby(f'{side}/label/{label}', label, side, x, y, 2.6, .9), f'No room for {label}')
+            key = f'{side}/pin/{ref}'
+            if side == 'F' and re.fullmatch(r'[1-4]J[12]', ref):
+                dx = -1.74 if ref.endswith('1') else 1.74
+                where = art.try_text(key, '1', side, px+dx, py-.75, size=ink.compact, under_ports=True)
+            else:
+                where = art.nearby(key, 'A1' if ref == 'J4' else '1', side, px, py, 2.9, ink.compact)
+            require(where, f'Blocked pin-one marker: {key}')
+            art.markers[side, ref] = where
+    for label, x, y, bar in [('SATA IN', 106.7, 100.8, 102.25), ('PC', 199.5, 83.9, 85.35),
+                             ('USB-C', 199.5, 98.0, 96.55), ('TEMP', 199.5, 123.1, 124.55),
+                             ('ESP32', 156.8, 93.75, 92.35), ('BOOT', 120.4, 100, None),
+                             ('FAN5-8 PWM', 111, 87, None), ('FAN1-4 DC/PWM', 111, 110.6, None)]:
+        if bar is not None:
+            art.whole_rule(f'F/block/{label}', 'F', (x-1.7, bar), (x+1.7, bar))
+        require(art.try_text(f'F/label/{label}', label, 'F', x, y, size=.9), f'Blocked front label: {label}')
+    for label, x, y in [('FAN5-8 PWM', 149, 96.9), ('DNP: 1R15-4R15', 179.5, 100.2),
+                        ('FAN1-4 DC/PWM', 149, 100.2), ('SEE REF MAP', 118.5, 100.2)]:
+        require(art.try_text(f'B/label/{label}', label, 'B', x, y, size=.9), f'Blocked back label: {label}')
     place_references(art)
-    for side, x, y in [('F', 111, 95), ('B', 114.5, 99.9)]:
-        if any(face == side for face, *_ in art.legend.values()):
-            require(art.nearby(f'{side}/ref-map', 'SEE REF MAP', side, x, y, 4.0, .85),
-                    f'No room for {side} reference-map label')
-    for key, side, x, y, u, v, pair, (a, b) in channels:
-        art.rectangle(key, side, x, y, u, v)
-        art.rule(f'{key}/FAN-ARGB', side, (pair, a), (pair, b))
-    # Local blocks only, not the remote components on the same nets.
-    for name, x, y, u, v in [('ESP32', 137.5, 92.9, 165.5, 114.15), ('SATA', 91.15, 88.5, 105.0, 115.0),
-                             ('USB-C', 197.3, 97.3, 205.9, 110.4), ('TEMP', 197.9, 112.9, 205.9, 124.3)]:
-        art.rectangle(f'F/block/{name}', 'F', x, y, u, v)
+
     # Replace legacy board text as ink, but keep all reference properties (for
     # selection/netlists), merely hiding the old SilkS instances to avoid duplicates.
     for kind, expr in children(board):
