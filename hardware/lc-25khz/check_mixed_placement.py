@@ -2,7 +2,7 @@
 """Measure the 4+4 draft's coarse assembly gaps, not 3D/DFM qualification."""
 import argparse
 from collections import Counter, defaultdict
-from itertools import combinations, product
+from itertools import combinations, pairwise, product
 import json
 from math import cos, dist, hypot, radians, sin
 from pathlib import Path
@@ -31,6 +31,9 @@ BODIES = {
 TALL = ({ch + ref for ch in DC_PWM for ref in ("L1", "C2", "JP1")}
         | {ch + ref for ch in DC_PWM + PWM_ONLY for ref in ("J1", "J2")}
         | {"J1", "J2", "J3", "J4", "SW1", "U1", "C2"})
+MOUNTS = {f"H{i}" for i in range(1, 5)}
+ENTRY_AXES = ({ch + ref: axis for ch in DC_PWM + PWM_ONLY for ref, axis in (("J1", "x+"), ("J2", "y+"))}
+              | {"J1": "y+", "J2": "x+", "J3": "y+", "J4": "y+"})
 
 
 def numbers(expr):
@@ -109,9 +112,7 @@ def shortest(records):
     return {"mm": round(value, 4), "pair": [a, b]}
 
 
-def board_edge_gaps(board, geometry, reviewed):
-    # This board has a convex straight-sided outline. Use the inward distance
-    # to each edge line, including the four bevels, not just the bounding box.
+def edge_segments(board):
     edges = []
     for kind, expr in children(board):
         if '(layer "Edge.Cuts")' not in expr:
@@ -119,6 +120,12 @@ def board_edge_gaps(board, geometry, reviewed):
         require(kind == "gr_line", "Expected straight Edge.Cuts")
         fields = dict(children(expr))
         edges.append((numbers(fields["start"]), numbers(fields["end"])))
+    return edges
+
+
+def board_edge_gaps(board, geometry, reviewed):
+    # The compact LC25 is convex: test the four bevels, not just the bounding box.
+    edges = edge_segments(board)
     vertices = {p for edge in edges for p in edge}
     require(len(edges) == len(vertices) == 8, "Expected the LC25 octagonal outline")
     cx, cy = (sum(axis) / len(axis) for axis in zip(*vertices))
@@ -133,8 +140,139 @@ def board_edge_gaps(board, geometry, reviewed):
     return gaps
 
 
+def edge_distance(point, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((point[0]-a[0])*dx + (point[1]-a[1])*dy) / (dx*dx + dy*dy)))
+    return dist(point, (a[0]+t*dx, a[1]+t*dy))
+
+
+def inside(point, edges):
+    x, y = point
+    return sum((v > y) != (z > y) and x < u + (y-v)*(w-u)/(z-v)
+               for (u, v), (w, z) in edges) % 2 == 1
+
+
+def intersects_box(a, b, box):
+    """Clip a line segment to an axis-aligned rectangle."""
+    lo, hi = 0, 1
+    for x, y, left, right in zip(a, b, box[:2], box[2:]):
+        if x == y:
+            if not left <= x <= right:
+                return False
+            continue
+        u, v = sorted(((left-x)/(y-x), (right-x)/(y-x)))
+        lo, hi = max(lo, u), min(hi, v)
+    return lo <= hi
+
+
+def extended_edge_gaps(edges, geometry, reviewed):
+    for ref in reviewed:
+        _, box, *_ = geometry[ref]
+        points = list(corners(box))
+        if any(intersects_box(a, b, box) for a, b in edges) or not all(inside(p, edges) for p in points):
+            yield -1, ref, "Edge.Cuts"
+            continue
+        yield min(min(edge_distance(p, a, b) for p in points) for a, b in edges), ref, "Edge.Cuts"
+        yield min(gap((*a, *a), box) for a, _ in edges), ref, "Edge.Cuts"
+
+
+def entry_strip(ref, item, *, edge=None, side_margin=0):
+    family = field(item, "footprint").rsplit(":", 1)[-1]
+    x1, y1, x2, y2 = BODIES[family]
+    axis = ENTRY_AXES[ref]
+    x, y, a, _ = footprint_pose(item)
+    origin = (float(x), float(y), float(a))
+    entry = (x2, y1 - side_margin, x2 + 12, y2 + side_margin) if axis == "x+" else (
+             x1 - side_margin, y2, x2 + side_margin, y2 + 12)
+    box = list(transform(entry, *origin))
+    if edge is None:
+        return box
+    u, v = (x2, (y1+y2)/2) if axis == "x+" else ((x1+x2)/2, y2)
+    tip = world(*origin, u, v)
+    further = world(*origin, u + 12*(axis == 'x+'), v + 12*(axis == 'y+'))
+    direction = max(range(2), key=lambda i: abs(further[i] - tip[i]))
+    outward = 1 if further[direction] > tip[direction] else -1
+    plane = edge[direction + (2 if outward > 0 else 0)]
+    inset = outward * (plane - tip[direction])
+    # Reserve 12 mm past the farther of the legacy edge or the actual mating tip.
+    start = max(plane, tip[direction]) if outward > 0 else min(plane, tip[direction])
+    near = direction if outward > 0 else direction+2
+    far = direction+2 if outward > 0 else direction
+    box[near], box[far] = start + outward*1e-7, start + outward*12
+    return box, round(inset, 4)
+
+
+def mount_geometry(board, fps, geometry):
+    edges = edge_segments(board)
+    require(len(edges) == 16 and all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])),
+            "Expected one closed 16-edge extended outline")
+    for i, (a, b) in enumerate(edges):
+        require(a != b, 'Zero-length Edge.Cuts')
+        for c, d in edges[i+2:len(edges)-(i == 0)]:
+            cross = lambda p, q, r: (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+            require(gap(bounds((a, b)), bounds((c, d))) > 1e-8 or
+                    cross(a, b, c)*cross(a, b, d) > 0 or cross(c, d, a)*cross(c, d, b) > 0,
+                    'Self-intersecting Edge.Cuts')
+    x1, y1, x2, y2 = bounds(a for a, _ in edges)
+    rule_areas = [dict(children(expr)) for kind, expr in children(board) if kind == "zone"]
+    require(len(rule_areas) == 4, "Expected four mounting rule areas and no copper zones")
+    locations, setbacks, body_gaps = {}, [], []
+    for ref in sorted(MOUNTS):
+        x, y = map(float, footprint_pose(fps[ref])[:2])
+        locations[ref] = (x, y)
+        pad, = (expr for kind, expr in children(fps[ref]) if kind == 'pad')
+        fields = dict(children(pad))
+        require(pad.startswith('(pad "" np_thru_hole circle ') and 'net' not in fields and
+                numbers(fields['at']) == (0, 0) and numbers(fields['size']) == (3.2, 3.2) and
+                numbers(fields['drill']) == (3.2,), f'{ref} must be an unconnected centered Ø3.2 NPTH')
+        matches = [rule for rule in rule_areas if rule.get('name') == f'(name "{ref} M3 hardware clearance")']
+        require(len(matches) == 1, f'Missing {ref} mounting rule')
+        rule = matches[0]
+        require(rule.get('layers') == '(layers "F.Cu" "B.Cu")' and
+                dict(children(rule.get('keepout', ''))) == {item: f'({item} not_allowed)' for item in
+                     ('tracks', 'vias', 'copperpour', 'footprints')} | {'pads': '(pads allowed)'},
+                f'Invalid two-sided mounting rule for {ref}')
+        points = [numbers(expr) for kind, expr in children(dict(children(rule['polygon']))['pts']) if kind == 'xy']
+        sides = list(pairwise(points + points[:1]))
+        require(len(points) == 32 and inside((x, y), sides) and
+                min(edge_distance((x, y), a, b) for a, b in sides) >= 4.5 and
+                max(dist((x, y), p) for p in points) <= 4.531, f'Wrong mounting-rule size for {ref}')
+        require(inside((x, y), edges), f'{ref} must be inside the board outline')
+        setbacks.append(min(edge_distance((x, y), a, b) for a, b in edges) - 4.531)
+        for other, (_, box, tails, _, _) in geometry.items():
+            body_gaps.extend((gap((x, y, x, y), extent) - 4.531, ref, other) for extent in [box, *tails])
+    expected = {(round(x, 4), round(y, 4)) for x, y in product((x1+5, x2-5), (y1+5, y2-5))}
+    require(set(locations.values()) == expected, 'M3 holes need identical 5 mm corner offsets')
+    require(min(setbacks) >= 0.45, 'M3 rule area too close to the board outline')
+    closest = shortest(body_gaps)
+    require(closest['mm'] >= 0.50, f'M3 rule area too close to a footprint or tail: {closest}')
+
+    legacy_edge = bounds(a for a, b in edge_segments(source(SOURCE_BOARD)))
+    entries = {}
+    for ref in sorted(CONNECTORS):
+        strip, inset = entry_strip(ref, fps[ref], edge=legacy_edge, side_margin=1)
+        require(not any(intersects_box(a, b, strip) for a, b in edges) and
+                not any(inside(p, edges) for p in corners(strip)), f'Extended outline intrudes into {ref} entry')
+        mount_gap = min(gap((*p, *p), strip) - 4.531 for p in locations.values())
+        neighbor = min((gap(strip, box), other) for other, (side, box, *_) in geometry.items()
+                       if other != ref and side == 'F')
+        require(mount_gap >= 0.5 and neighbor[0] >= 0.25, f'Mating access blocked near {ref}')
+        entries[ref] = {'strip_mm': [round(x, 4) for x in strip], 'tip_inset_mm': inset,
+                        'board_intrusion_mm': 0, 'rule_gap_mm': round(mount_gap, 4),
+                        'neighbor_gap_mm': round(neighbor[0], 4), 'neighbor_ref': neighbor[1]}
+    # These are individual clearance probes, not guaranteed simultaneous plug rears.
+    simultaneous = shortest((gap(a['strip_mm'], b['strip_mm']), r, s)
+                            for (r, a), (s, b) in combinations(entries.items(), 2))
+    return {'size_mm': [round(x2-x1, 4), round(y2-y1, 4)], 'corner_offset_mm': 5,
+            'mount_span_mm': [round(x2-x1-10, 4), round(y2-y1-10, 4)], 'centers_mm': locations,
+            'hardware_diameter_mm': 8, 'rule_radius_mm': 4.5, 'rule_edge_min_mm': round(min(setbacks), 4),
+            'rule_body_gap': closest, 'individual_strip_gap': simultaneous, 'entry_by_ref': entries}
+
+
 def measure(board):
     fps = footprints(board)
+    extended = bool(MOUNTS & fps.keys())
+    require(not extended or MOUNTS <= fps.keys(), 'Missing corner mounting holes')
     original = footprints(source(SOURCE_BOARD))
     require(CONNECTORS <= fps.keys(), f"Missing connectors: {sorted(CONNECTORS - fps.keys())}")
     for ref in sorted(CONNECTORS):
@@ -143,11 +281,12 @@ def measure(board):
         require(actual == expected and layer == f'(layer "{expected[3]}.Cu")',
                 f"Connector {ref} pose {(actual[:3], layer)} differs from original {expected}")
     require(TALL <= fps.keys(), "Missing tall components")
-    geometry = {ref: envelope(ref, item) for ref, item in fps.items()}
+    geometry = {ref: envelope(ref, item) for ref, item in fps.items() if ref not in MOUNTS}
+    mechanical = mount_geometry(board, fps, geometry) if extended else None
     require(all(geometry[ref][0] == 'F' for ref in TALL), "Tall parts must face physical TOP/F.Cu")
-    reviewed = {ref for ref in fps if ref[0].isdigit()} | {BUFFER, DECOUPLER, "J3"}
+    reviewed = {ref for ref in geometry if ref[0].isdigit()} | {BUFFER, DECOUPLER, "J3"}
     pairs, tall_pairs, tail_pairs = [], [], []
-    for a, b in combinations(sorted(fps), 2):
+    for a, b in combinations(sorted(geometry), 2):
         if not {a, b} & reviewed:
             continue
         sa, box_a, tail_a, _, _ = geometry[a]
@@ -167,24 +306,15 @@ def measure(board):
                     if ref != "U1"]
     # The unchanged edge-interface angles define the cable directions. Reserve a straight
     # 12 mm strip from each outside-most mating tip; this is not a bend-radius test.
-    extension = 12
-    entries = ([(ch + "J1", "x+") for ch in DC_PWM + PWM_ONLY]
-               + [(ch + "J2", "y+") for ch in DC_PWM + PWM_ONLY]
-               + [("J1", "y+"), ("J2", "x+"), ("J3", "y+"), ("J4", "y+")])
     cables = []
-    for ref, axis in entries:
-        # For USB-C the local +Y mating plane is the board edge, almost flush
-        # with the shell; for other interfaces use the projected model tips.
-        family = field(fps[ref], "footprint").rsplit(":", 1)[-1]
-        x1, y1, x2, y2 = BODIES[family]
-        strip = (x2, y1, x2 + extension, y2) if axis == "x+" else (x1, y2, x2, y2 + extension)
-        x, y, a, _ = footprint_pose(fps[ref])
-        cable = transform(strip, *map(float, (x, y, a)))
+    for ref in ENTRY_AXES:
+        cable = entry_strip(ref, fps[ref])
         cables.extend((gap(cable, box), ref, other) for other, (side, box, _, _, _) in geometry.items()
                       if other != ref and side == "F")
     centroids = {ref: row[4] for ref, row in geometry.items()}
     fan_headers = {ch + ref for ch in DC_PWM + PWM_ONLY for ref in ("J1", "J2")}
-    outline_gaps = board_edge_gaps(board, geometry, reviewed - fan_headers)
+    outline_gaps = (extended_edge_gaps(edge_segments(board), geometry, reviewed - fan_headers) if extended
+                    else board_edge_gaps(board, geometry, reviewed - fan_headers))
     metrics = {"placement": shortest(pairs), "tall": shortest(tall_pairs),
                "opposite_side_through_hole": shortest(tail_pairs), "antenna": shortest(antenna_gaps),
                "entry": shortest(cables), "edge_setback": shortest(outline_gaps)}
@@ -197,6 +327,10 @@ def measure(board):
                                                               ("C7", "2", "D1", "2"), ("C7", "1", "Q1", "1"),
                                                               ("C2", "1", "L1", "2"), ("U2", "5", "R4", "2"))}
                                       for ch in DC_PWM}}
+    if extended:
+        stats['mechanical'] = mechanical
+        stats['cap_to_fan_pad_mm'] = {ch: round(dist(centroids[ch+'C2']['1'], centroids[ch+'J1']['2']), 4)
+                                      for ch in DC_PWM}
     return stats
 
 
@@ -210,13 +344,71 @@ def verify_clearance(stats):
             "A DC loop/driver pad pair exceeds the 5 mm placement budget")
 
 
+def mating_svg(board, mechanical):
+    """Plot audited board geometry, not an enclosure or a plug model."""
+    def polygon(edges, style):
+        points = ' '.join(f'{x},{y}' for (x, y), _ in edges)
+        return f'<polygon points="{points}" {style}/>'
+
+    def rect(box, style):
+        x, y, u, v = box
+        return f'<rect x="{x}" y="{y}" width="{u-x:.4f}" height="{v-y:.4f}" {style}/>'
+
+    def text(x, y, label, size=2.0, align='middle', color='#163044'):
+        return f'<text x="{x:.4f}" y="{y:.4f}" font-size="{size}" text-anchor="{align}" fill="{color}">{label}</text>'
+
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="990" viewBox="82 44 133 117">',
+           '<title>LC25 4+4 extended: mounting and individual mating envelopes</title>',
+           '<g font-family="system-ui,sans-serif" stroke-width="0.22">',
+           '<rect x="82" y="44" width="133" height="117" fill="#f8fbfc"/>',
+           text(86, 50, 'LC25 4+4 extended  /  116.20 × 69.85 mm', 3.2, 'start'),
+           text(86, 54, 'TOP · nominal XY · UNROUTED / NOT FOR FABRICATION', 2.15, 'start'),
+           polygon(edge_segments(board), 'fill="#dceae6" stroke="#114d49" stroke-width="0.35"')]
+    # The compact imported line order is not a perimeter walk.
+    for (x, y), (u, v) in edge_segments(source(SOURCE_BOARD)):
+        svg.append(f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="#516d69" stroke-dasharray="0.6 0.45"/>')
+    fp = footprints(board)
+    for ref in sorted(CONNECTORS | TALL):
+        _, box, *_ = envelope(ref, fp[ref])
+        if ref in CONNECTORS:
+            color = '#01739a' if ref[-2:] == 'J1' or len(ref) == 2 else '#6645a4'
+            item = mechanical['entry_by_ref'][ref]
+            x, y, u, v = item['strip_mm']
+            svg.append(rect((x, y, u, v), f'fill="{color}" fill-opacity="0.13" stroke="{color}"'))
+            if len(ref) == 2:
+                label = {'J1':'SATA', 'J2':'PC', 'J3':'TEMP', 'J4':'USB-C'}[ref]
+            else:
+                label = ('FAN' if ref.endswith('1') else 'RGB') + ref[0]
+            svg.append(text((x+u)/2, (y+v)/2+0.7, label, 1.75, color=color))
+            style = f'fill="{color}" fill-opacity="0.45" stroke="{color}"'
+        else:
+            style = 'fill="#668c80" fill-opacity="0.35" stroke="#668c80"'
+            x, y, u, v = box
+            if ref.endswith(('L1','C2','JP1')):
+                svg.append(text((x+u)/2, (y+v)/2+0.65, ref, 1.7))
+        svg.append(rect(box, style))
+    for ref, (x, y) in mechanical['centers_mm'].items():
+        svg.append(f'<circle cx="{x}" cy="{y}" r="4.53" stroke="#95600f" fill="#f2c367" fill-opacity="0.55"/>')
+        svg.append(f'<circle cx="{x}" cy="{y}" r="1.6" stroke="#95600f" fill="#f8fbfc"/>')
+        svg.append(text(x, y+3.55, ref, 1.7))
+    svg += [text(86, 156, 'Dashed = compact edge · amber = paired-face M3 keepout · blue/violet = individual 12 mm entry probes', 1.8, 'start'),
+            text(86, 159.2, 'Side ports retain the original edge plane, 8 mm behind the ear tips. Overlapping probes do not qualify simultaneous plugs.', 1.8, 'start'),
+            '</g></svg>']
+    return '\n'.join(svg) + '\n'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pcb", nargs="?", type=Path, default=LC25 / "mixed-4x4" / SOURCE_BOARD)
+    parser.add_argument('--mating-svg', type=Path, help='Plot the extended board and its fixed connector entry limits')
     args = parser.parse_args()
-    stats = measure(args.pcb.read_text())
+    board = args.pcb.read_text()
+    stats = measure(board)
     print(json.dumps(stats, indent=2))
     verify_clearance(stats)
+    if args.mating_svg:
+        require('mechanical' in stats, 'An extended board is required to plot mating geometry')
+        args.mating_svg.write_text(mating_svg(board, stats['mechanical']))
 
 
 if __name__ == "__main__":

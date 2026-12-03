@@ -6,6 +6,7 @@ from decimal import Decimal
 from hashlib import sha256
 from io import StringIO
 import json
+from math import cos, pi, sin
 from pathlib import Path
 import re
 from uuid import NAMESPACE_URL, uuid5
@@ -14,6 +15,12 @@ import xml.etree.ElementTree as ET
 LC25 = Path(__file__).resolve().parent
 SOURCE_BOARD = "NotOnlyFans.kicad_pcb"
 SOURCE_SCH = "FanARGB_Channel_LC.kicad_sch"
+EXTENDED_DIR = LC25 / "mixed-4x4-extended"
+MOUNT_RULES = '''(version 1)
+(rule "M3 mounting copper pad clearance"
+    (condition "A.Type == 'Pad' && A.Pad_Type != 'NPTH, mechanical' && A.intersectsArea('H? M3 hardware clearance')")
+    (constraint disallow pad))
+'''
 DC_SCH = "FanARGB_Channel_DC_PWM"
 PWM_SCH = "FanARGB_Channel_PWM_Only"
 SOURCES = {
@@ -414,6 +421,71 @@ def apply_placement(board, baseline):
     return board
 
 
+def build_extended(compact):
+    """Apply the mechanical-only overlay to the regenerated compact board."""
+    # Leave the original connector-side edge planes in place between the ears.
+    outline = [pos(row) for row in """
+        92.4011 70.0786
+        204.6011 70.0786
+        206.6011 72.0786
+        206.6011 81.0036
+        198.6011 85.5036
+        198.6011 124.5036
+        206.6011 129.0036
+        206.6011 137.9286
+        204.6011 139.9286
+        92.4011 139.9286
+        90.4011 137.9286
+        90.4011 129.0036
+        98.4011 124.5036
+        98.4011 85.5036
+        90.4011 81.0036
+        90.4011 72.0786
+    """.strip().splitlines()]
+    board = replace_once(compact, 'LC25 4 DC/PWM + 4 PWM ONLY - UNROUTED - NOT FOR FABRICATION',
+                         'LC25 4+4 EXTENDED M3 - UNROUTED - NOT FOR FABRICATION')
+    for kind, expr in children(compact):
+        if kind == "gr_line" and '(layer "Edge.Cuts")' in expr:
+            board = replace_once(board, '\n\t' + expr, '')
+    extra = [f'(gr_line (start {x} {y}) (end {u} {v}) (stroke (width 0.05) (type solid))'
+             f' (layer "Edge.Cuts") (uuid "{uid(f"extended/edge/{i}")}"))'
+             for i, ((x, y), (u, v)) in enumerate(zip(outline, outline[1:] + outline[:1]))]
+    for i, (x, y) in enumerate(map(pos, ('95.4011 75.0786', '201.6011 75.0786',
+                                         '201.6011 134.9286', '95.4011 134.9286')), 1):
+        ref = f'H{i}'
+        prefix = f'extended/{ref}'
+        extra.append(f'''(footprint "MountingHole_3.2mm_M3" (layer "F.Cu") (at {x} {y})
+        (uuid "{uid(prefix)}")
+        (property "Reference" "{ref}" (at 0 0) (layer "F.Fab") (hide yes)
+            (effects (font (size 0.8 0.8) (thickness 0.12))))
+        (property "Value" "M3 clearance - NPTH" (at 0 0) (layer "F.Fab") (hide yes)
+            (effects (font (size 0.8 0.8) (thickness 0.12))))
+        (attr board_only exclude_from_pos_files exclude_from_bom)
+        (fp_circle (center 0 0) (end 4 0) (stroke (width 0.1) (type solid)) (fill no)
+            (layer "F.Fab") (uuid "{uid(prefix + '/front')}"))
+        (fp_circle (center 0 0) (end 4 0) (stroke (width 0.1) (type solid)) (fill no)
+            (layer "B.Fab") (uuid "{uid(prefix + '/back')}"))
+        (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")
+            (uuid "{uid(prefix + '/hole')}")))''')
+        # A 32-gon of outer radius 4.53 mm encloses the whole R4.5 mm disk.
+        pts = ' '.join(f'(xy {float(x)+4.53*cos(j*pi/16):.6f} {float(y)+4.53*sin(j*pi/16):.6f})'
+                       for j in range(32))
+        extra.append(f'''(zone (layers "F.Cu" "B.Cu") (uuid "{uid(prefix + '/keepout')}")
+        (name "{ref} M3 hardware clearance") (hatch edge 0.5)
+        (connect_pads (clearance 0)) (min_thickness 0.25)
+        (keepout (tracks not_allowed) (vias not_allowed) (pads allowed)
+                 (copperpour not_allowed) (footprints not_allowed))
+        (polygon (pts {pts})))''')
+    existing = footprints(compact)
+    for i, ch in enumerate(DC_PWM):
+        for ref, x, y, a in (('JP1', '120.5', '126.25', '0'), ('R15', '119.85', '135.6', '180')):
+            old = existing[ch + ref]
+            new = move_footprint(old, Decimal(x) + Decimal('24.2') * i, Decimal(y), Decimal(a))
+            board = replace_once(board, old, new)
+    require(board.endswith(')\n'), "Unexpected compact PCB terminator")
+    return board[:-2] + '\t' + '\n\t'.join(extra) + '\n)\n'
+
+
 def pin_locations(symbols, libraries):
     pins = {}
     for ref, symbol in symbols.items():
@@ -695,22 +767,35 @@ def build(netlists):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=LC25 / "mixed-4x4")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--extended", action="store_true", help="Generate the separate mechanical PCB only")
     parser.add_argument("--check", action="store_true", help="Verify existing outputs instead of writing them")
     parser.add_argument("--netlists", nargs=2, type=Path, metavar=("DC_PWM_XML", "PWM_ONLY_XML"),
                         help="Also verify independently exported KiCad XML for each schematic against the PCB")
     args = parser.parse_args()
-    require(args.out.resolve() != LC25, "Refusing to overwrite legacy LC25 sources")
+    out = args.out or (EXTENDED_DIR if args.extended else LC25 / "mixed-4x4")
+    require(out.resolve() != LC25 and out.resolve() != (LC25 / "mixed-4x4" if args.extended else EXTENDED_DIR),
+            "Refusing to overwrite the baseline LC25 sources")
     artifacts, report = build(args.netlists)
+    if args.extended:
+        compact = artifacts[SOURCE_BOARD]
+        extended = build_extended(compact)
+        before, after = map(footprints, (compact, extended))
+        require(all(after[ref] == before[ref] for ref in CONNECTORS), "Connector overlay changed")
+        artifacts = {SOURCE_BOARD: extended, "NotOnlyFans.kicad_dru": MOUNT_RULES}
     if not args.check:
-        args.out.mkdir(parents=True, exist_ok=True)
+        out.mkdir(parents=True, exist_ok=True)
     for name, text in artifacts.items():
-        output = args.out / name
+        output = out / name
         if args.check:
             require(output.read_bytes() == text.encode(), f"Generated artifact differs: {output}")
         else:
             output.write_bytes(text.encode())
-    print(json.dumps(report["variant_counts"]))
+    counts = report["variant_counts"]
+    if args.extended:
+        counts = {**counts, "footprints": counts["footprints"] + 4,
+                  "pads_including_mechanical": counts["pads_including_mechanical"] + 4}
+    print(json.dumps(counts))
 
 
 if __name__ == "__main__":
