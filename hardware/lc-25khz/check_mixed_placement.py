@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from itertools import combinations, pairwise, product
 import json
-from math import cos, dist, hypot, radians, sin
+from math import cos, dist, hypot, radians, sin, sqrt
 from pathlib import Path
 import re
 
@@ -129,6 +129,33 @@ def edge_segments(board):
     return edges
 
 
+def rounded_outline(board):
+    """Validate the contour; allow coordinate rounding of the arc midpoint."""
+    shapes = [(kind, dict(children(expr))) for kind, expr in children(board)
+              if '(layer "Edge.Cuts")' in expr]
+    require([kind for kind, _ in shapes] == ['gr_line', 'gr_arc'] * 4,
+            'Expected a closed 8-piece outline (four straight edges and four arcs)')
+    edges = [(numbers(f['start']), numbers(f['end'])) for _, f in shapes]
+    require(all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])), 'Expected a closed 8-piece outline')
+    x1, y1, x2, y2 = box = (90.4011, 70.0786, 206.6011, 139.9286)
+    for i, ((x, y), sx, sy) in enumerate((((x2, y1), -1, 1), ((x2, y2), -1, -1),
+                                         ((x1, y2), 1, -1), ((x1, y1), 1, 1))):
+        a, b = (x+4*sx, y), (x, y+4*sy)
+        if i % 2:
+            a, b = b, a
+        mid = numbers(shapes[2*i+1][1]['mid'])
+        expected_mid = (x+sx*(4-4/sqrt(2)), y+sy*(4-4/sqrt(2)))
+        require(dist(edges[2*i+1][0], a) < 1e-9 and dist(edges[2*i+1][1], b) < 1e-9 and
+                dist(mid, expected_mid) < 0.0000003, 'Expected tangent R4 quarter-arcs at the four board corners')
+    return box, edges[1::2]
+
+
+def rounded_setback(point, box):
+    """Signed distance inward to the real tangent R4 contour, not its bounding box."""
+    qx, qy = (abs(p-(lo+hi)/2)-((hi-lo)/2-4) for p, lo, hi in zip(point, box[:2], box[2:]))
+    return 4 - hypot(max(qx, 0), max(qy, 0)) - min(max(qx, qy), 0) - 0.000001
+
+
 def board_edge_gaps(board, geometry, reviewed):
     # The compact LC25 is convex: test the four bevels, not just the bounding box.
     edges = edge_segments(board)
@@ -209,14 +236,13 @@ def entry_strip(ref, item, *, edge=None, side_margin=0):
 
 
 def mount_geometry(board, fps, geometry, *, rectangular=False):
-    edges = edge_segments(board)
-    edge_count = 4 if rectangular else 16
-    require(len(edges) == edge_count and all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])),
-            f"Expected one closed {edge_count}-edge outline")
     if rectangular:
-        expected = set(product((90.4011, 206.6011), (70.0786, 139.9286)))
-        require({p for p, _ in edges} == expected and all((x == u) != (y == v) for (x, y), (u, v) in edges),
-                'Expected the exact 116.20 × 69.85 mm rectangle')
+        box, arcs = rounded_outline(board)
+        # The previously audited access strip starts outside a straight plane.
+        return mount_clearance(board, fps, geometry, box, arcs=arcs)
+    edges = edge_segments(board)
+    require(len(edges) == 16 and all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])),
+            'Expected one closed 16-edge outline')
     for i, (a, b) in enumerate(edges):
         require(a != b, 'Zero-length Edge.Cuts')
         for c, d in edges[i+2:len(edges)-(i == 0)]:
@@ -224,10 +250,15 @@ def mount_geometry(board, fps, geometry, *, rectangular=False):
             require(gap(bounds((a, b)), bounds((c, d))) > 1e-8 or
                     cross(a, b, c)*cross(a, b, d) > 0 or cross(c, d, a)*cross(c, d, b) > 0,
                     'Self-intersecting Edge.Cuts')
-    x1, y1, x2, y2 = bounds(a for a, _ in edges)
+    return mount_clearance(board, fps, geometry, bounds(a for a, _ in edges), edges=edges)
+
+
+def mount_clearance(board, fps, geometry, board_box, *, edges=(), arcs=()):
+    rectangular = bool(arcs)
+    x1, y1, x2, y2 = board_box
     rule_areas = [dict(children(expr)) for kind, expr in children(board) if kind == "zone"]
     require(len(rule_areas) == 4, "Expected four mounting rule areas and no copper zones")
-    locations, setbacks, body_gaps = {}, [], []
+    locations, setbacks, arc_setbacks, body_gaps = {}, [], [], []
     for ref in sorted(MOUNTS):
         x, y = map(float, footprint_pose(fps[ref])[:2])
         locations[ref] = (x, y)
@@ -248,8 +279,15 @@ def mount_geometry(board, fps, geometry, *, rectangular=False):
         require(len(points) == 32 and inside((x, y), sides) and
                 min(edge_distance((x, y), a, b) for a, b in sides) >= 4.5 and
                 max(dist((x, y), p) for p in points) <= 4.531, f'Wrong mounting-rule size for {ref}')
-        require(inside((x, y), edges), f'{ref} must be inside the board outline')
-        setbacks.append(min(edge_distance((x, y), a, b) for a, b in edges) - 4.531)
+        if rectangular:
+            require(x1+4 <= x <= x2-4 and y1+4 <= y <= y2-4, f'{ref} must be inside the inset rectangle')
+            # In the inset rectangle the hole lies on the inward side of both
+            # radii of each quarter-arc, so the nearest arc point is an endpoint.
+            arc_setbacks.append(min(dist((x, y), p) for arc in arcs for p in arc) - 4.531 - 0.000001)
+            setbacks.append(rounded_setback((x, y), board_box) - 4.531)
+        else:
+            require(inside((x, y), edges), f'{ref} must be inside the board outline')
+            setbacks.append(min(edge_distance((x, y), a, b) for a, b in edges) - 4.531)
         for other, (_, box, tails, _, _) in geometry.items():
             body_gaps.extend((gap((x, y, x, y), extent) - 4.531, ref, other) for extent in [box, *tails])
     expected = {(round(x, 4), round(y, 4)) for x, y in product((x1+5, x2-5), (y1+5, y2-5))}
@@ -262,8 +300,9 @@ def mount_geometry(board, fps, geometry, *, rectangular=False):
     entries = {}
     for ref in sorted(CONNECTORS):
         strip, inset = entry_strip(ref, fps[ref], edge=entry_edge, side_margin=1)
-        require(not any(intersects_box(a, b, strip) for a, b in edges) and
-                not any(inside(p, edges) for p in corners(strip)), f'Board outline intrudes into {ref} entry')
+        if not rectangular:
+            require(not any(intersects_box(a, b, strip) for a, b in edges) and
+                    not any(inside(p, edges) for p in corners(strip)), f'Board outline intrudes into {ref} entry')
         mount_gap = min(gap((*p, *p), strip) - 4.531 for p in locations.values())
         neighbor = min((gap(strip, box), other) for other, (side, box, *_) in geometry.items()
                        if other != ref and side == 'F')
@@ -277,9 +316,11 @@ def mount_geometry(board, fps, geometry, *, rectangular=False):
             require((actual-angle+360) % 360 == 0 and side == 'F', f'{ref} must face its exterior edge')
             require(0.05 <= inset <= 0.20, f'{ref} mating-plane inset outside 0.05–0.20 mm: {inset}')
             edge = entry_edge[axis + (2 if outward > 0 else 0)]
+            cross_axis = 1-axis
+            require(entry_edge[cross_axis]+4 <= strip[cross_axis] <= strip[cross_axis+2] <=
+                    entry_edge[cross_axis+2]-4, f'{ref} entry must use the straight mating edge')
             _, box, tails, _, pads = geometry[ref]
-            setback = min(min(extent[0]-x1, extent[1]-y1, x2-extent[2], y2-extent[3])
-                          for extent in (box, *tails))
+            setback = min(rounded_setback(p, board_box) for extent in (box, *tails) for p in corners(extent))
             require(setback >= 0.05, f'{ref} body or pads overhang the edge: {setback}')
             pin_setbacks = [outward*(edge-point[axis]) for pin, point in pads.items() if pin]
             entries[ref].update(edge_plane_mm=edge, body_setback_mm=round(setback, 4),
@@ -288,6 +329,7 @@ def mount_geometry(board, fps, geometry, *, rectangular=False):
     simultaneous = shortest((gap(a['strip_mm'], b['strip_mm']), r, s)
                             for (r, a), (s, b) in combinations(entries.items(), 2))
     return {'size_mm': [round(x2-x1, 4), round(y2-y1, 4)], 'corner_offset_mm': 5,
+            **({'corner_radius_mm': 4, 'rule_arc_min_mm': round(min(arc_setbacks), 3)} if rectangular else {}),
             'mount_span_mm': [round(x2-x1-10, 4), round(y2-y1-10, 4)], 'centers_mm': locations,
             'hardware_diameter_mm': 8, 'rule_radius_mm': 4.5, 'rule_edge_min_mm': round(min(setbacks), 4),
             'rule_body_gap': closest, 'individual_strip_gap': simultaneous, 'entry_by_ref': entries}
@@ -342,8 +384,15 @@ def measure(board, *, rectangular=False):
     centroids = {ref: row[4] for ref, row in geometry.items()}
     fan_headers = {ch + ref for ch in DC_PWM + PWM_ONLY for ref in ("J1", "J2")}
     edge_reviewed = reviewed - (CONNECTORS if rectangular else fan_headers)
-    outline_gaps = (extended_edge_gaps(edge_segments(board), geometry, edge_reviewed) if extended
-                    else board_edge_gaps(board, geometry, edge_reviewed))
+    if rectangular:
+        box, _ = rounded_outline(board)
+        # The inward distance to a convex contour attains its minimum over a
+        # rectangular body at a corner.
+        outline_gaps = ((min(rounded_setback(p, box) for p in corners(geometry[ref][1])), ref, 'Edge.Cuts')
+                        for ref in edge_reviewed)
+    else:
+        outline_gaps = (extended_edge_gaps(edge_segments(board), geometry, edge_reviewed) if extended
+                        else board_edge_gaps(board, geometry, edge_reviewed))
     metrics = {"placement": shortest(pairs), "tall": shortest(tall_pairs),
                "opposite_side_through_hole": shortest(tail_pairs), "antenna": shortest(antenna_gaps),
                "entry": shortest(cables), "edge_setback": shortest(outline_gaps)}

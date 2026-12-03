@@ -1134,7 +1134,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "18b656ad-51f7-4c69-865d-d3698904e84d")
-		(at 166.6511 83.6 0)
+		(at 166.7636 83.6 0)
 		(property "Reference" "7R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -1971,7 +1971,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "28ece358-6533-4b29-9469-cf0972688aa8")
-		(at 142.4511 83.6 0)
+		(at 142.4136 83.6 0)
 		(property "Reference" "6R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -5901,7 +5901,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "60db5b6d-de1c-4f61-9c54-aa8e9746472c")
-		(at 172.4011 115.55 0)
+		(at 169.80 115.45 0)
 		(property "Reference" "3R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -6125,7 +6125,7 @@
 	(footprint "FanARGB_Parts:SJ_RECT_125X095_G030"
 		(layer "F.Cu")
 		(uuid "62a371e2-686c-484a-9620-f431db2e1398")
-		(at 166.6511 85.45 0)
+		(at 166.7636 85.45 0)
 		(property "Reference" "7SJ1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -6871,7 +6871,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "6f799f83-d290-489f-8a1c-7bde418761e3")
-		(at 121.4 115.4 0)
+		(at 121.40 115.45 0)
 		(property "Reference" "1R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -7458,7 +7458,7 @@
 	(footprint "FanARGB_Parts:SJ_RECT_125X095_G030"
 		(layer "F.Cu")
 		(uuid "7692e530-c38d-4350-9fdf-adc11fa34af3")
-		(at 142.4511 85.45 0)
+		(at 142.4136 85.45 0)
 		(property "Reference" "6SJ1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -8389,7 +8389,7 @@
 	(footprint "FanARGB_Parts:SJ_RECT_125X095_G030"
 		(layer "F.Cu")
 		(uuid "8ff0868f-9d9b-4671-b45f-ca8895930038")
-		(at 190.8511 85.45 0)
+		(at 191.1136 85.45 0)
 		(property "Reference" "8SJ1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -8973,7 +8973,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "a84103c4-0265-4e1e-9a1f-f1435a1096fb")
-		(at 118.2511 83.6 0)
+		(at 118.0636 83.6 0)
 		(property "Reference" "5R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -9346,7 +9346,7 @@
 	(footprint "FanARGB_Parts:SJ_RECT_125X095_G030"
 		(layer "F.Cu")
 		(uuid "b1d47719-ae58-4501-b6b2-41a1e4522875")
-		(at 118.2511 85.45 0)
+		(at 118.0636 85.45 0)
 		(property "Reference" "5SJ1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -9804,7 +9804,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "b73d3a3a-5048-4221-a326-3a9845e5a1bd")
-		(at 148.2011 115.55 0)
+		(at 145.60 115.45 0)
 		(property "Reference" "2R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -11432,7 +11432,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "ce86d644-6235-446a-ac7a-144b153f4488")
-		(at 196.6011 115.55 0)
+		(at 194.00 115.45 0)
 		(property "Reference" "4R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -11815,7 +11815,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "dc74f09a-1c20-4637-a5e9-dd2ef2ceb61e")
-		(at 190.8511 83.6 0)
+		(at 191.1136 83.6 0)
 		(property "Reference" "8R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -12109,7 +12109,7 @@
 	(footprint "WROOM_Power_USB_IC:NOF_TP_1P5"
 		(layer "F.Cu")
 		(uuid "e5ab0610-cc0a-4c1f-bebc-e964c1374e09")
-		(at 135 113 0)
+		(at 135.5945 113 0)
 		(property "Reference" "TP3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -12171,7 +12171,7 @@
 	(footprint "WROOM_Power_USB_IC:NOF_TP_1P5"
 		(layer "F.Cu")
 		(uuid "eb605b4c-a1ee-44a7-bc66-0492d8f38c0e")
-		(at 135 110.5 0)
+		(at 135.5945 110.5 0)
 		(property "Reference" "TP2"
 			(at 0 -1.6286 0)
 			(unlocked yes)
@@ -13352,7 +13352,7 @@
 	(footprint "FanARGB_Parts:MMBT3904_SOT23"
 		(layer "B.Cu")
 		(uuid "09461323-241a-408b-b24d-888201260523")
-		(at 108.6511 86.5 0)
+		(at 111.9761 86.5 0)
 		(property "Reference" "5Q3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -13861,7 +13861,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "0d257837-c0d4-4c5e-a704-78b3b5eba26e")
-		(at 161.1511 86.5 0)
+		(at 164.7761 86.5 0)
 		(property "Reference" "7R10"
 			(at 0 0 0)
 			(unlocked yes)
@@ -14085,7 +14085,7 @@
 	(footprint "CH0603R"
 		(layer "B.Cu")
 		(uuid "0d872ec6-6425-4080-8b59-4917eb8dec87")
-		(at 103.4511 90.5 0)
+		(at 107.8761 90 0)
 		(property "Reference" "5R6"
 			(at 0 0 0)
 			(unlocked yes)
@@ -14721,16 +14721,16 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "12835c56-3758-41f3-a962-d4619a180086")
-		(at 137.3511 92.8 90)
+		(at 138.8261 93.4 0)
 		(property "Reference" "6D4"
-			(at 0 0 0)
+			(at 0 0 -90)
 			(unlocked yes)
 			(layer "B.Fab")
 			(uuid "b65a4035-3ec6-4518-8721-c34029e75731")
 			(effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
 		)
 		(property "Value" "1N4148W"
-			(at 0 -0.18669 270)
+			(at 0 -0.18669 180)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(hide yes)
@@ -14744,7 +14744,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "93783bac-3fc6-4ae1-b605-dc136dd12343")
@@ -14755,7 +14755,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "65a915a4-ce0e-40ff-ba75-54f25f04a71f")
@@ -14839,14 +14839,14 @@
 			(uuid "9a3fcac2-0fa7-42f5-b29f-6d084b54390c")
 		)
 		(pad "1" smd rect
-			(at -1.575 0 90)
+			(at -1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "6TPULL")
 			(uuid "15ec9730-68b0-4123-8fee-29611ceebd97")
 		)
 		(pad "2" smd rect
-			(at 1.575 0 90)
+			(at 1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "+3V3_AUX")
@@ -15704,16 +15704,16 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "1ab75a8c-4e9a-447b-93a2-672bed480f65")
-		(at 161.5511 92.8 90)
+		(at 163.1761 93.4 0)
 		(property "Reference" "7D4"
-			(at 0 0 0)
+			(at 0 0 -90)
 			(unlocked yes)
 			(layer "B.Fab")
 			(uuid "81a7d4a3-2699-467e-98bd-ec043b42d2e8")
 			(effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
 		)
 		(property "Value" "1N4148W"
-			(at 0 -0.18669 270)
+			(at 0 -0.18669 180)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(hide yes)
@@ -15727,7 +15727,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fe7f8628-67a0-446f-a521-c208efa7f40d")
@@ -15738,7 +15738,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "7c2df201-7191-459b-b07c-2a99748d1067")
@@ -15822,14 +15822,14 @@
 			(uuid "16a667a1-435a-4d28-a90a-78d643c908da")
 		)
 		(pad "1" smd rect
-			(at -1.575 0 90)
+			(at -1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "7TPULL")
 			(uuid "4299f394-369d-47bc-88bb-1d5e908d42c4")
 		)
 		(pad "2" smd rect
-			(at 1.575 0 90)
+			(at 1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "+3V3_AUX")
@@ -16082,16 +16082,16 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "1e3bad51-72d9-414e-a52b-b5c23209aac2")
-		(at 113.1511 92.8 90)
+		(at 114.4761 93.4 0)
 		(property "Reference" "5D4"
-			(at 0 0 0)
+			(at 0 0 -90)
 			(unlocked yes)
 			(layer "B.Fab")
 			(uuid "e0d58349-0206-467b-9de9-79db0d81528d")
 			(effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
 		)
 		(property "Value" "1N4148W"
-			(at 0 -0.18669 270)
+			(at 0 -0.18669 180)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(hide yes)
@@ -16105,7 +16105,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5542aa7f-b976-4db1-b727-4c2d18f0873e")
@@ -16116,7 +16116,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2f230e74-dc46-4e69-a086-a80209129985")
@@ -16200,14 +16200,14 @@
 			(uuid "c8f32b49-7f1e-48c1-a18f-68c5766dd231")
 		)
 		(pad "1" smd rect
-			(at -1.575 0 90)
+			(at -1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "5TPULL")
 			(uuid "3c112a18-0089-40e1-a4b2-386716be90a4")
 		)
 		(pad "2" smd rect
-			(at 1.575 0 90)
+			(at 1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "+3V3_AUX")
@@ -16845,7 +16845,7 @@
 	(footprint "FanARGB_Parts:MMBT3904_SOT23"
 		(layer "B.Cu")
 		(uuid "282ee1dd-abba-4216-8b2d-a673de4ef342")
-		(at 132.8511 86.5 0)
+		(at 136.3261 86.5 0)
 		(property "Reference" "6Q3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -17006,7 +17006,7 @@
 	(footprint "CH0603R"
 		(layer "B.Cu")
 		(uuid "2dc02761-93e8-4bc4-9057-86fd01cd4861")
-		(at 176.0511 90.5 0)
+		(at 180.9261 90 0)
 		(property "Reference" "8R6"
 			(at 0 0 0)
 			(unlocked yes)
@@ -17445,7 +17445,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "32e5c34c-e0fd-4f2f-9f1e-6efc12e2fd94")
-		(at 136.4511 89.25 0)
+		(at 140.4261 90 0)
 		(property "Reference" "6R13"
 			(at 0 0 0)
 			(unlocked yes)
@@ -17669,7 +17669,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "3634638a-c7bc-4e0b-a341-3ae11835f7ae")
-		(at 130.3511 93.4 0)
+		(at 133.8261 93.4 0)
 		(property "Reference" "6D3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -17987,7 +17987,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "37de34b3-cd98-431d-a37f-8915e57915d4")
-		(at 181.2511 91 0)
+		(at 185.0261 90 0)
 		(property "Reference" "8R12"
 			(at 0 0 0)
 			(unlocked yes)
@@ -18211,7 +18211,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "3844e556-678f-4a8a-b2d9-09a8ee382a2b")
-		(at 106.1511 93.4 0)
+		(at 109.4761 93.4 0)
 		(property "Reference" "5D3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -18804,7 +18804,7 @@
 	(footprint "standard:CH0603C"
 		(layer "B.Cu")
 		(uuid "3fa419d8-0c13-490e-a689-166b5f47c8c9")
-		(at 178.7511 83.2 0)
+		(at 185.0261 83.2 0)
 		(property "Reference" "8C1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -19306,7 +19306,7 @@
 	(footprint "FanARGB_Parts:MMBT3904_SOT23"
 		(layer "B.Cu")
 		(uuid "46ae74b3-ae46-440e-87ad-2355ecd448c9")
-		(at 157.0511 86.5 0)
+		(at 160.6761 86.5 0)
 		(property "Reference" "7Q3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -19467,7 +19467,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "48b63e4c-db63-446c-8be5-ce9ae42c88e1")
-		(at 112.2511 89.25 0)
+		(at 116.0761 90 0)
 		(property "Reference" "5R13"
 			(at 0 0 0)
 			(unlocked yes)
@@ -19845,7 +19845,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "4cb633a7-7eb9-4432-89d6-79b4f2c23c4a")
-		(at 184.8511 89.25 0)
+		(at 189.1261 90 0)
 		(property "Reference" "8R13"
 			(at 0 0 0)
 			(unlocked yes)
@@ -20193,7 +20193,7 @@
 	(footprint "CH0603R"
 		(layer "B.Cu")
 		(uuid "4d66be6e-6ec0-4d7f-aab6-36e99d08459c")
-		(at 127.6511 90.5 0)
+		(at 132.2261 90 0)
 		(property "Reference" "6R6"
 			(at 0 0 0)
 			(unlocked yes)
@@ -20441,7 +20441,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "4f79f2dc-518a-4ff5-8971-2174d6a06b35")
-		(at 153.5511 86.5 0)
+		(at 156.5761 86.5 0)
 		(property "Reference" "7R11"
 			(at 0 0 0)
 			(unlocked yes)
@@ -20665,7 +20665,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "5037629a-7180-46d0-aeee-bfcd107263f6")
-		(at 157.0511 91 0)
+		(at 160.6761 90 0)
 		(property "Reference" "7R12"
 			(at 0 0 0)
 			(unlocked yes)
@@ -20889,16 +20889,16 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "50d31410-1530-44e1-971d-1d95c2a80394")
-		(at 185.7511 92.8 90)
+		(at 187.5261 93.4 0)
 		(property "Reference" "8D4"
-			(at 0 0 0)
+			(at 0 0 -90)
 			(unlocked yes)
 			(layer "B.Fab")
 			(uuid "4a23080b-1977-446f-89bd-8f03729f920a")
 			(effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
 		)
 		(property "Value" "1N4148W"
-			(at 0 -0.18669 270)
+			(at 0 -0.18669 180)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20912,7 +20912,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "87b79a65-f1e7-4844-b8b2-0a7f6c166867")
@@ -20923,7 +20923,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "0c4e8887-b689-45a0-9078-5b831acae945")
@@ -21007,14 +21007,14 @@
 			(uuid "d79dbff0-65a3-4b59-810f-996afd1d912f")
 		)
 		(pad "1" smd rect
-			(at -1.575 0 90)
+			(at -1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "8TPULL")
 			(uuid "7a3466d3-8b43-4a4d-92ee-625285d2e56e")
 		)
 		(pad "2" smd rect
-			(at 1.575 0 90)
+			(at 1.575 0 0)
 			(size 0.9 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "+3V3_AUX")
@@ -21854,7 +21854,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "61a0e254-1c6e-49e1-8652-d3558a3d0bcc")
-		(at 136.9511 86.5 0)
+		(at 140.4261 86.5 0)
 		(property "Reference" "6R10"
 			(at 0 0 0)
 			(unlocked yes)
@@ -22202,7 +22202,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "691ffaed-dc96-439e-95b0-15f9bcac433f")
-		(at 160.6511 89.25 0)
+		(at 164.7761 90 0)
 		(property "Reference" "7R13"
 			(at 0 0 0)
 			(unlocked yes)
@@ -22550,7 +22550,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "6c980b48-6686-4918-a9fb-a0c4cb855eb4")
-		(at 177.7511 86.5 0)
+		(at 180.9261 86.5 0)
 		(property "Reference" "8R11"
 			(at 0 0 0)
 			(unlocked yes)
@@ -22938,7 +22938,7 @@
 	(footprint "standard:CH0603C"
 		(layer "B.Cu")
 		(uuid "72824edf-f4be-49ab-96d2-8ff5a0be9eac")
-		(at 154.5511 83.2 0)
+		(at 160.6761 83.2 0)
 		(property "Reference" "7C1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -23316,7 +23316,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "756c5cf8-375c-4980-be89-c7e622cea41b")
-		(at 112.7511 86.5 0)
+		(at 116.0761 86.5 0)
 		(property "Reference" "5R10"
 			(at 0 0 0)
 			(unlocked yes)
@@ -25075,7 +25075,7 @@
 	(footprint "standard:CH0603C"
 		(layer "B.Cu")
 		(uuid "82a4e38b-8e2b-45e2-87ea-f1bad3d3c779")
-		(at 130.3511 83.2 0)
+		(at 136.3261 83.2 0)
 		(property "Reference" "6C1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -25738,7 +25738,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "872746b9-6fdb-426f-838e-835b04c95963")
-		(at 105.1511 86.5 0)
+		(at 107.8761 86.5 0)
 		(property "Reference" "5R11"
 			(at 0 0 0)
 			(unlocked yes)
@@ -26510,7 +26510,7 @@
 	(footprint "CH0603R"
 		(layer "B.Cu")
 		(uuid "94a3fc8b-649f-4a3a-a594-f0a520b3965b")
-		(at 151.8511 90.5 0)
+		(at 156.5761 90 0)
 		(property "Reference" "7R6"
 			(at 0 0 0)
 			(unlocked yes)
@@ -27360,7 +27360,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "a802521a-3557-400a-9654-5d5ce3d4f136")
-		(at 154.5511 93.4 0)
+		(at 158.1761 93.4 0)
 		(property "Reference" "7D3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -28934,7 +28934,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "b76f0504-ff85-44a0-8b17-d3d59b997902")
-		(at 178.7511 93.4 0)
+		(at 182.5261 93.4 0)
 		(property "Reference" "8D3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -29312,7 +29312,7 @@
 	(footprint "FanARGB_Parts:MMBT3904_SOT23"
 		(layer "B.Cu")
 		(uuid "bae15928-9deb-413c-b20b-65711dd2cc4e")
-		(at 181.2511 86.5 0)
+		(at 185.0261 86.5 0)
 		(property "Reference" "8Q3"
 			(at 0 0 0)
 			(unlocked yes)
@@ -30232,7 +30232,7 @@
 	(footprint "standard:CH0603C"
 		(layer "B.Cu")
 		(uuid "d0593be1-da5d-4d75-bab6-5896ffbdde71")
-		(at 106.1511 83.2 0)
+		(at 111.9761 83.2 0)
 		(property "Reference" "5C1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -31511,7 +31511,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "e108ad50-50e8-4ab2-88e9-0baf8e79afab")
-		(at 129.3511 86.5 0)
+		(at 132.2261 86.5 0)
 		(property "Reference" "6R11"
 			(at 0 0 0)
 			(unlocked yes)
@@ -32358,7 +32358,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "e30ae99d-3cce-4f54-abd7-6673abfa3b90")
-		(at 108.6511 91 0)
+		(at 111.9761 90 0)
 		(property "Reference" "5R12"
 			(at 0 0 0)
 			(unlocked yes)
@@ -32582,7 +32582,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "e4d80b9d-08ce-4363-a277-5c911bcc64a3")
-		(at 132.8511 91 0)
+		(at 136.3261 90 0)
 		(property "Reference" "6R12"
 			(at 0 0 0)
 			(unlocked yes)
@@ -34316,7 +34316,7 @@
 	(footprint "standard:CH0603R"
 		(layer "B.Cu")
 		(uuid "f5bd6f7c-b125-434f-8ee0-6eae4f244841")
-		(at 185.3511 86.5 0)
+		(at 189.1261 86.5 0)
 		(property "Reference" "8R10"
 			(at 0 0 0)
 			(unlocked yes)
@@ -36332,13 +36332,13 @@
 	)
 
 	(gr_text "FAN5"
-		(at 108.8886 84.55 0)
+		(at 105.8886 84.55 0)
 		(layer "F.SilkS")
 		(uuid "7609f455-9212-4a88-abc7-9bedd79f6cb5")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 	(gr_text "FAN1"
-		(at 111.4886 134.75 90)
+		(at 111.8011 134.75 90)
 		(layer "F.SilkS")
 		(uuid "6443c1f4-b38f-47f6-bb3e-78679c49b2b9")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
@@ -36370,39 +36370,39 @@
 	)
 
 	(gr_text "FAN6"
-		(at 133.2386 84.55 0)
+		(at 130.2386 84.55 0)
 		(layer "F.SilkS")
 		(uuid "40f3b67c-c6d1-4418-bf5b-fcd8ea93a83f")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 	(gr_text "FAN2"
-		(at 135.8386 134.75 90)
+		(at 136.1511 134.75 90)
 		(layer "F.SilkS")
 		(uuid "45fe962a-6dea-4159-8124-a9d102978de4")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 
 	(gr_text "FAN7"
-		(at 157.5886 84.55 0)
+		(at 154.5886 84.55 0)
 		(layer "F.SilkS")
 		(uuid "3f81e62d-e94b-40bc-a1f5-d165ec279c7a")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 	(gr_text "FAN3"
-		(at 160.1886 134.75 90)
+		(at 160.5011 134.75 90)
 		(layer "F.SilkS")
 		(uuid "d5bedfe5-39a2-42f2-ad18-377c930e723d")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 
 	(gr_text "FAN8"
-		(at 181.9386 84.55 0)
+		(at 178.9386 84.55 0)
 		(layer "F.SilkS")
 		(uuid "89e57cbc-9957-4e6a-862f-8ec3063eb578")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 	(gr_text "FAN4"
-		(at 184.5386 134.75 90)
+		(at 184.8511 134.75 90)
 		(layer "F.SilkS")
 		(uuid "f3e2a39f-c9af-42e5-b806-331769a73f19")
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
@@ -36535,7 +36535,7 @@
 	)
 
 	(gr_text "FAN1"
-		(at 106.1511 137.15 0)
+		(at 105.8886 137.15 0)
 		(layer "B.SilkS")
 		(uuid "ae2e7ff0-256f-4edd-8db7-64a5fc4a6f98")
 		(effects
@@ -36543,11 +36543,11 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 	(gr_text "FAN5"
-		(at 120.6511 96.5 0)
+		(at 111.9761 96.5 0)
 		(layer "B.SilkS")
 		(uuid "bf1fab3e-b836-476a-97a3-2d8e48880e9e")
 		(effects
@@ -36555,12 +36555,12 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 
 	(gr_text "FAN6"
-		(at 144.8511 96.5 0)
+		(at 136.3261 96.5 0)
 		(layer "B.SilkS")
 		(uuid "1cab8ab3-c838-42bc-a9f6-cb1e742fbe45")
 		(effects
@@ -36568,11 +36568,11 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 	(gr_text "FAN2"
-		(at 130.3511 137.15 0)
+		(at 130.2386 137.15 0)
 		(layer "B.SilkS")
 		(uuid "a639c998-0185-4180-ba23-987f2ac9b9df")
 		(effects
@@ -36580,12 +36580,12 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 
 	(gr_text "FAN7"
-		(at 169.0511 96.5 0)
+		(at 160.6761 96.5 0)
 		(layer "B.SilkS")
 		(uuid "e842888b-1a2f-47f8-82e2-fb5324e42a24")
 		(effects
@@ -36593,11 +36593,11 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 	(gr_text "FAN3"
-		(at 154.5511 137.15 0)
+		(at 154.5886 137.15 0)
 		(layer "B.SilkS")
 		(uuid "64f0f497-b1be-46db-bc03-e42253d0fd9d")
 		(effects
@@ -36605,12 +36605,12 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 
 	(gr_text "FAN8"
-		(at 193.2511 96.5 0)
+		(at 185.0261 96.5 0)
 		(layer "B.SilkS")
 		(uuid "2f683fa6-e621-4bcb-aa67-9f8666c131f2")
 		(effects
@@ -36618,11 +36618,11 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 	(gr_text "FAN4"
-		(at 178.7511 137.15 0)
+		(at 178.9386 137.15 0)
 		(layer "B.SilkS")
 		(uuid "c778ad4d-2e25-4d3f-8696-4be94656a06e")
 		(effects
@@ -36630,7 +36630,7 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left bottom mirror)
+			(justify mirror)
 		)
 	)
 
@@ -85400,8 +85400,12 @@
         (keepout (tracks not_allowed) (vias not_allowed) (pads allowed)
                  (copperpour not_allowed) (footprints not_allowed))
         (polygon (pts (xy 99.931100 134.928600) (xy 99.844057 135.812359) (xy 99.586274 136.662156) (xy 99.167657 137.445333) (xy 98.604294 138.131794) (xy 97.917833 138.695157) (xy 97.134656 139.113774) (xy 96.284859 139.371557) (xy 95.401100 139.458600) (xy 94.517341 139.371557) (xy 93.667544 139.113774) (xy 92.884367 138.695157) (xy 92.197906 138.131794) (xy 91.634543 137.445333) (xy 91.215926 136.662156) (xy 90.958143 135.812359) (xy 90.871100 134.928600) (xy 90.958143 134.044841) (xy 91.215926 133.195044) (xy 91.634543 132.411867) (xy 92.197906 131.725406) (xy 92.884367 131.162043) (xy 93.667544 130.743426) (xy 94.517341 130.485643) (xy 95.401100 130.398600) (xy 96.284859 130.485643) (xy 97.134656 130.743426) (xy 97.917833 131.162043) (xy 98.604294 131.725406) (xy 99.167657 132.411867) (xy 99.586274 133.195044) (xy 99.844057 134.044841))))
-	(gr_line (start 90.4011 70.0786) (end 206.6011 70.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "9aebe9e4-7c5b-58d9-be73-1698460278b2"))
-	(gr_line (start 206.6011 70.0786) (end 206.6011 139.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "a2cd34a4-4b92-5754-ba8f-e96bbaacc03a"))
-	(gr_line (start 206.6011 139.9286) (end 90.4011 139.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "9198d44a-5e3e-5892-9c4b-d0997b32a60a"))
-	(gr_line (start 90.4011 139.9286) (end 90.4011 70.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "a7a05153-a47c-58cc-8257-a9f55a326711"))
+	(gr_line (start 94.4011 70.0786) (end 202.6011 70.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "9aebe9e4-7c5b-58d9-be73-1698460278b2"))
+	(gr_arc (start 202.6011 70.0786) (mid 205.429527 71.250173) (end 206.6011 74.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "0acda7e7-5a53-5033-aad7-00df0cbb27b1"))
+	(gr_line (start 206.6011 74.0786) (end 206.6011 135.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "a2cd34a4-4b92-5754-ba8f-e96bbaacc03a"))
+	(gr_arc (start 206.6011 135.9286) (mid 205.429527 138.757027) (end 202.6011 139.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "91355c23-a67d-5833-813e-cac9a16d9195"))
+	(gr_line (start 202.6011 139.9286) (end 94.4011 139.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "9198d44a-5e3e-5892-9c4b-d0997b32a60a"))
+	(gr_arc (start 94.4011 139.9286) (mid 91.572673 138.757027) (end 90.4011 135.9286) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "86f7dcb9-7b87-5e3b-ad4a-fe0d48aba450"))
+	(gr_line (start 90.4011 135.9286) (end 90.4011 74.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "a7a05153-a47c-58cc-8257-a9f55a326711"))
+	(gr_arc (start 90.4011 74.0786) (mid 91.572673 71.250173) (end 94.4011 70.0786) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "45842272-3715-5fb4-901c-3602ae991a94"))
 )

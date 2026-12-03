@@ -488,17 +488,29 @@ def build_extended(compact):
 
 
 def build_rectangular(extended):
-    """Replace the ear outline and place the interfaces at the new straight edges."""
-    outline = [pos(row) for row in ('90.4011 70.0786', '206.6011 70.0786',
-                                   '206.6011 139.9286', '90.4011 139.9286')]
+    """Generate the rounded M3 board and its connector-centered cells."""
+    # R4 through three points, clockwise from the top edge. Within each corner
+    # the diagonal sample is R*(1-1/sqrt(2)) from the old sharp corner.
+    inset = Decimal('1.171573')
+    outline = (
+        (*pos('206.6011 70.0786'), -1, 1), (*pos('206.6011 139.9286'), -1, -1),
+        (*pos('90.4011 139.9286'), 1, -1), (*pos('90.4011 70.0786'), 1, 1))
+    arcs = []
+    for i, (x, y, sx, sy) in enumerate(outline):
+        a, b = (x+4*sx, y), (x, y+4*sy)
+        arcs.append((a if i % 2 == 0 else b, (x+inset*sx, y+inset*sy), b if i % 2 == 0 else a))
     board = replace_once(extended, 'LC25 4+4 EXTENDED M3 - UNROUTED - NOT FOR FABRICATION',
                          'LC25 4+4 RECTANGULAR M3 - UNROUTED - NOT FOR FABRICATION')
     for kind, expr in children(extended):
         if kind == 'gr_line' and '(layer "Edge.Cuts")' in expr:
             board = replace_once(board, '\n\t' + expr, '')
-    edges = [f'(gr_line (start {x} {y}) (end {u} {v}) (stroke (width 0.05) (type solid))'
-             f' (layer "Edge.Cuts") (uuid "{uid(f"rectangular/edge/{i}")}"))'
-             for i, ((x, y), (u, v)) in enumerate(zip(outline, outline[1:] + outline[:1]))]
+    edges = []
+    for i, ((u, v), (x, y), (a, b)) in enumerate(arcs):
+        p, q = arcs[i-1][2]
+        edges.extend((f'(gr_line (start {p} {q}) (end {u} {v}) (stroke (width 0.05) (type solid))'
+                      f' (layer "Edge.Cuts") (uuid "{uid(f"rectangular/edge/{i}")}"))',
+                      f'(gr_arc (start {u} {v}) (mid {x} {y}) (end {a} {b}) (stroke (width 0.05) (type solid))'
+                      f' (layer "Edge.Cuts") (uuid "{uid(f"rectangular/arc/{i}")}"))'))
     board = board[:-2] + '\t' + '\n\t'.join(edges) + '\n)\n'
 
     # Nominal mating planes are 0.10 mm inboard; drill rows are not the datum.
@@ -523,11 +535,29 @@ def build_rectangular(extended):
         x, y, angle, _ = footprint_pose(item)
         if part == 'C1':  # Keep the repeated backside row clear of the new connector tails.
             x += Decimal('0.40')
+        if part == 'R1':  # Match the pitch and align all four above their LC cells.
+            x, y = pos('145.6 115.45')
         for index, ch in enumerate(DC_PWM):
             poses[ch+part] = (x + (index-1)*Decimal('24.20'), y, angle)
     del poses['3SJ1']  # Leave the original FAN3 pad bridge clear of the ESP32 antenna.
+    # Back: center the transistor and bypass capacitor between each connector pair;
+    # put the two diodes in a common, same-orientation row under the resistors.
+    pwm_back = {
+        'C1': '0 83.2', 'Q3': '0 86.5', 'R11': '-4.1 86.5', 'R10': '4.1 86.5',
+        'R6': '-4.1 90', 'R12': '0 90', 'R13': '4.1 90', 'D3': '-2.5 93.4', 'D4': '2.5 93.4',
+    }
+    for ch in PWM_ONLY:
+        fan_x = poses[ch+'J1'][0]
+        rgb_x = poses[ch+'J2'][0] - Decimal('0.23')  # Projected mating-envelope center.
+        center = (fan_x + rgb_x)/2
+        for ref, row in pwm_back.items():
+            dx, y = pos(row)
+            poses[ch+ref] = (center + dx, y, Decimal(0))
+        for ref, y in [('R1', '83.6'), ('SJ1', '85.45')]:
+            poses[ch+ref] = (rgb_x, Decimal(y), Decimal(0))
     poses.update({ref: pos(row) for ref, row in {
-        '1R1': '121.4 115.4 0', 'SW1': '119.4681 105.0036 90', 'D1': '189.0511 105.0286 180',
+        'SW1': '119.4681 105.0036 90', 'D1': '189.0511 105.0286 180',
+        'TP2': '135.5945 110.5 0', 'TP3': '135.5945 113 0',
     }.items()})
     for ref, pose in poses.items():
         old = existing[ref]
@@ -535,16 +565,24 @@ def build_rectangular(extended):
             board = replace_once(board, old, move_footprint(old, *pose, fab_ref=False))
 
     for kind, expr in children(board):
-        if kind != 'gr_text' or '(layer "F.SilkS")' not in expr:
+        if kind != 'gr_text':
             continue
         label = field(expr, kind)
+        if '(layer "B.SilkS")' in expr and label in {f'FAN{ch}' for ch in DC_PWM + PWM_ONLY}:
+            ch = label[-1]
+            x = poses[ch+'J1'][0]
+            at = f'{x} 137.15 0' if ch in DC_PWM else f'{x + Decimal("6.0875")} 96.5 0'
+            new = re.sub(r'\(at [^)]+\)', f'(at {at})', expr, count=1)
+            board = replace_once(board, expr, new.replace('(justify left bottom mirror)', '(justify mirror)'))
+            continue
+        if '(layer "F.SilkS")' not in expr:
+            continue
         at = {'PC': '197.9 84.7 0', 'USB-C': '200.8 98.1 0', 'TEMP': '200.5 123.0 0',
               'SATA': '104.6 96.5 90', 'SATA IN': '104.6 107.0 90'}.get(label)
         if label in {f'FAN{ch}' for ch in DC_PWM + PWM_ONLY}:
             ch = label[-1]
             x, _, _ = poses[ch+'J1']
-            at = (f'{x + Decimal("5.6")} 134.75 90' if ch in DC_PWM
-                  else f'{x + 3} 84.55 0')
+            at = (f'{x + Decimal("5.9125")} 134.75 90' if ch in DC_PWM else f'{x} 84.55 0')
         if at:
             board = replace_once(board, expr, re.sub(r'\(at [^)]+\)', f'(at {at})', expr, count=1))
     return board

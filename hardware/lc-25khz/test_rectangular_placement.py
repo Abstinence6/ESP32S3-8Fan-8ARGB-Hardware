@@ -1,8 +1,10 @@
 """Independent placement, electrical-preservation and fit gates for the rectangular PCB."""
+from itertools import pairwise
+from math import dist, sqrt
 import unittest
 
 import build_mixed as mixed
-from check_mixed_placement import edge_segments, measure, verify_clearance
+from check_mixed_placement import measure, numbers, verify_clearance
 from test_mixed_placement import local_pads, pose
 
 
@@ -20,10 +22,25 @@ class RectangularPlacement(unittest.TestCase):
         self.assertEqual((mixed.RECTANGULAR_DIR / 'NotOnlyFans.kicad_dru').read_bytes(), mixed.MOUNT_RULES.encode())
 
     def test_exact_closed_outline_and_four_bilateral_mounts(self):
-        corners = [(90.4011, 70.0786), (206.6011, 70.0786), (206.6011, 139.9286), (90.4011, 139.9286)]
-        self.assertEqual(edge_segments(self.board), list(zip(corners, corners[1:] + corners[:1])))
+        edges = [(kind, {k: numbers(e) for k, e in mixed.children(expr) if k in {'start', 'mid', 'end'}})
+                 for kind, expr in mixed.children(self.board) if '(layer "Edge.Cuts")' in expr]
+        self.assertEqual([kind for kind, _ in edges], ['gr_line', 'gr_arc'] * 4)
+        for i, ((_, edge), (_, following)) in enumerate(pairwise(edges + edges[:1])):
+            self.assertEqual(edge['end'], following['start'])
+            if i % 2:
+                a, b = edge['start'], edge['end']
+                before = edges[i-1][1]['start']
+                center = (a[0], b[1]) if before[1] == a[1] else (b[0], a[1])
+                self.assertAlmostEqual(dist(center, a), 4)
+                self.assertAlmostEqual(dist(center, b), 4)
+                self.assertAlmostEqual(dist(center, edge['mid']), 4, places=6)
+                for coordinate in range(2):
+                    expected = center[coordinate] + (a[coordinate]+b[coordinate]-2*center[coordinate])/sqrt(2)
+                    self.assertAlmostEqual(edge['mid'][coordinate], expected, places=6)
         mech = self.stats['mechanical']
         self.assertEqual(mech['size_mm'], [116.2, 69.85])
+        self.assertEqual(mech['rule_edge_min_mm'], 0.469)
+        self.assertEqual(mech['rule_arc_min_mm'], 0.568)
         self.assertEqual(mech['mount_span_mm'], [106.2, 59.85])
         self.assertEqual(mech['centers_mm'], {'H1': (95.4011, 75.0786), 'H2': (201.6011, 75.0786),
                                               'H3': (201.6011, 134.9286), 'H4': (95.4011, 134.9286)})
@@ -46,6 +63,51 @@ class RectangularPlacement(unittest.TestCase):
             self.assertTrue(value.startswith('(property "Value" "680uH'), value)
         self.assertEqual(self.before['U1'], self.after['U1'])
         verify_clearance(self.stats)
+
+    def test_pwm_cells_are_centered_on_connector_pairs_on_both_sides(self):
+        for i, ch in enumerate('5678'):
+            x = mixed.Decimal('111.9761') + i*mixed.Decimal('24.35')
+            expected = {'C1': ('0', '83.2'), 'Q3': ('0', '86.5'), 'R11': ('-4.1', '86.5'),
+                        'R10': ('4.1', '86.5'), 'R6': ('-4.1', '90'), 'R12': ('0', '90'),
+                        'R13': ('4.1', '90'), 'D3': ('-2.5', '93.4'), 'D4': ('2.5', '93.4')}
+            for part, (offset, y) in expected.items():
+                self.assertEqual(pose(self.after[ch+part]), (x+mixed.Decimal(offset), mixed.Decimal(y),
+                                                            0, '(layer "B.Cu")'), ch+part)
+            for part, y in [('R1', '83.6'), ('SJ1', '85.45')]:
+                self.assertEqual(pose(self.after[ch+part]), (x+mixed.Decimal('6.0875'), mixed.Decimal(y),
+                                                            0, '(layer "F.Cu")'), ch+part)
+
+    def test_dc_resistor_and_shared_probe_alignment(self):
+        for i, ch in enumerate('1234'):
+            self.assertEqual(pose(self.after[ch+'R1']), (mixed.Decimal('121.4')+i*mixed.Decimal('24.2'),
+                                                        mixed.Decimal('115.45'), 0, '(layer "F.Cu")'))
+        self.assertEqual([pose(self.after[ref]) for ref in ('TP2', 'TP3')],
+                         [(mixed.Decimal('135.5945'), mixed.Decimal(y), 0, '(layer "F.Cu")')
+                          for y in ('110.5', '113')])
+
+    def test_bilateral_fan_labels_anchor_to_the_matching_bank(self):
+        labels = {(mixed.field(e, k), mixed.field(dict(mixed.children(e))['layer'], 'layer')): e
+                  for k, e in mixed.children(self.board) if k == 'gr_text'}
+        for i, ch in enumerate('12345678'):
+            x = mixed.Decimal('105.8886') + (i % 4)*mixed.Decimal('24.35')
+            for layer, (dx, y, angle) in zip(('F.SilkS', 'B.SilkS'),
+                                            [('5.9125', '134.75', 90), ('0', '137.15', 0)] if i < 4 else
+                                            [('0', '84.55', 0), ('6.0875', '96.5', 0)]):
+                label = labels['FAN'+ch, layer]
+                self.assertEqual(mixed.at_coords(label), (x+mixed.Decimal(dx), mixed.Decimal(y), angle))
+                self.assertEqual('(justify mirror)' in label, layer.startswith('B'))
+
+    def test_connector_poses_match_the_previous_rectangular_board(self):
+        expected = {'J1': '101.2511 98.5 -90', 'J2': '196.6011 91 0',
+                    'J3': '200.2511 118 90', 'J4': '206.2511 104.75 90'}
+        for bank, y, fan_angle, rgb_angle, rgb_dx in [('1234', '129.9286', -90, 0, '11.945'),
+                                                       ('5678', '80.0786', 90, 180, '12.405')]:
+            for i, ch in enumerate(bank):
+                x = mixed.Decimal('105.8886') + i*mixed.Decimal('24.35')
+                expected[ch+'J1'] = f'{x} {y} {fan_angle}'
+                expected[ch+'J2'] = f'{x+mixed.Decimal(rgb_dx)} {y} {rgb_angle}'
+        for ref, xyz in expected.items():
+            self.assertEqual(pose(self.after[ref]), (*mixed.pos(xyz), '(layer "F.Cu")'), ref)
 
     def test_move_only_preserves_footprint_geometry_net_and_models(self):
         self.assertEqual(self.after.keys(), self.before.keys())
@@ -92,8 +154,12 @@ class RectangularPlacement(unittest.TestCase):
             new = mixed.move_footprint(old, x+mixed.Decimal(dx), y+mixed.Decimal(dy), a, fab_ref=False)
             return mixed.replace_once(self.board, old, new)
 
-        bad_outline = self.board.replace('(start 90.4011 70.0786)', '(start 91.4011 70.0786)')
-        for bad, error in ((bad_outline, 'closed 4-edge'),
+        _, edge = next((k, e) for k, e in mixed.children(self.board) if k == 'gr_arc' and '"Edge.Cuts"' in e)
+        mid = dict(mixed.children(edge))['mid']
+        x, y = numbers(mid)
+        bad_arc = mixed.replace_once(self.board, edge, edge.replace(mid, f'(mid {x} {y+0.1})'))
+        bad_outline = mixed.replace_once(self.board, edge, '')
+        for bad, error in ((bad_outline, 'closed 8-piece'), (bad_arc, 'tangent R4'),
                            (displaced('2L1', '0', '0.01'), 'L1 needs a straight'),
                            (displaced('J4', '0.20', '0'), 'J4 mating-plane inset'),
                            (mixed.replace_once(self.board, self.after['H4'], ''), 'Missing corner mounting holes')):
