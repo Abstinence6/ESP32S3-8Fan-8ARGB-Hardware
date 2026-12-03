@@ -2,6 +2,7 @@
 """Measure the 4+4 draft's coarse assembly gaps, not 3D/DFM qualification."""
 import argparse
 from collections import Counter, defaultdict
+from decimal import Decimal
 from itertools import combinations, pairwise, product
 import json
 from math import cos, dist, hypot, radians, sin
@@ -34,6 +35,11 @@ TALL = ({ch + ref for ch in DC_PWM for ref in ("L1", "C2", "JP1")}
 MOUNTS = {f"H{i}" for i in range(1, 5)}
 ENTRY_AXES = ({ch + ref: axis for ch in DC_PWM + PWM_ONLY for ref, axis in (("J1", "x+"), ("J2", "y+"))}
               | {"J1": "y+", "J2": "x+", "J3": "y+", "J4": "y+"})
+# Angle and outward board normal, independent of the pad/drill locations.
+RECTANGULAR_PORTS = ({ch + ref: entry for channels, ports in (
+    (DC_PWM, ((-90, 1, 1), (0, 1, 1))), (PWM_ONLY, ((90, 1, -1), (180, 1, -1))))
+    for ch in channels for ref, entry in zip(('J1', 'J2'), ports)}
+    | {'J1': (-90, 0, -1), 'J2': (0, 0, 1), 'J3': (90, 0, 1), 'J4': (90, 0, 1)})
 
 
 def numbers(expr):
@@ -202,10 +208,15 @@ def entry_strip(ref, item, *, edge=None, side_margin=0):
     return box, round(inset, 4)
 
 
-def mount_geometry(board, fps, geometry):
+def mount_geometry(board, fps, geometry, *, rectangular=False):
     edges = edge_segments(board)
-    require(len(edges) == 16 and all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])),
-            "Expected one closed 16-edge extended outline")
+    edge_count = 4 if rectangular else 16
+    require(len(edges) == edge_count and all(b == c for (_, b), (c, _) in pairwise(edges + edges[:1])),
+            f"Expected one closed {edge_count}-edge outline")
+    if rectangular:
+        expected = set(product((90.4011, 206.6011), (70.0786, 139.9286)))
+        require({p for p, _ in edges} == expected and all((x == u) != (y == v) for (x, y), (u, v) in edges),
+                'Expected the exact 116.20 × 69.85 mm rectangle')
     for i, (a, b) in enumerate(edges):
         require(a != b, 'Zero-length Edge.Cuts')
         for c, d in edges[i+2:len(edges)-(i == 0)]:
@@ -247,12 +258,12 @@ def mount_geometry(board, fps, geometry):
     closest = shortest(body_gaps)
     require(closest['mm'] >= 0.50, f'M3 rule area too close to a footprint or tail: {closest}')
 
-    legacy_edge = bounds(a for a, b in edge_segments(source(SOURCE_BOARD)))
+    entry_edge = (x1, y1, x2, y2) if rectangular else bounds(a for a, b in edge_segments(source(SOURCE_BOARD)))
     entries = {}
     for ref in sorted(CONNECTORS):
-        strip, inset = entry_strip(ref, fps[ref], edge=legacy_edge, side_margin=1)
+        strip, inset = entry_strip(ref, fps[ref], edge=entry_edge, side_margin=1)
         require(not any(intersects_box(a, b, strip) for a, b in edges) and
-                not any(inside(p, edges) for p in corners(strip)), f'Extended outline intrudes into {ref} entry')
+                not any(inside(p, edges) for p in corners(strip)), f'Board outline intrudes into {ref} entry')
         mount_gap = min(gap((*p, *p), strip) - 4.531 for p in locations.values())
         neighbor = min((gap(strip, box), other) for other, (side, box, *_) in geometry.items()
                        if other != ref and side == 'F')
@@ -260,6 +271,19 @@ def mount_geometry(board, fps, geometry):
         entries[ref] = {'strip_mm': [round(x, 4) for x in strip], 'tip_inset_mm': inset,
                         'board_intrusion_mm': 0, 'rule_gap_mm': round(mount_gap, 4),
                         'neighbor_gap_mm': round(neighbor[0], 4), 'neighbor_ref': neighbor[1]}
+        if rectangular:
+            angle, axis, outward = RECTANGULAR_PORTS[ref]
+            _, _, actual, side = footprint_pose(fps[ref])
+            require((actual-angle+360) % 360 == 0 and side == 'F', f'{ref} must face its exterior edge')
+            require(0.05 <= inset <= 0.20, f'{ref} mating-plane inset outside 0.05–0.20 mm: {inset}')
+            edge = entry_edge[axis + (2 if outward > 0 else 0)]
+            _, box, tails, _, pads = geometry[ref]
+            setback = min(min(extent[0]-x1, extent[1]-y1, x2-extent[2], y2-extent[3])
+                          for extent in (box, *tails))
+            require(setback >= 0.05, f'{ref} body or pads overhang the edge: {setback}')
+            pin_setbacks = [outward*(edge-point[axis]) for pin, point in pads.items() if pin]
+            entries[ref].update(edge_plane_mm=edge, body_setback_mm=round(setback, 4),
+                                numbered_pad_setback_mm=[round(p, 4) for p in (min(pin_setbacks), max(pin_setbacks))])
     # These are individual clearance probes, not guaranteed simultaneous plug rears.
     simultaneous = shortest((gap(a['strip_mm'], b['strip_mm']), r, s)
                             for (r, a), (s, b) in combinations(entries.items(), 2))
@@ -269,22 +293,23 @@ def mount_geometry(board, fps, geometry):
             'rule_body_gap': closest, 'individual_strip_gap': simultaneous, 'entry_by_ref': entries}
 
 
-def measure(board):
+def measure(board, *, rectangular=False):
     fps = footprints(board)
     extended = bool(MOUNTS & fps.keys())
-    require(not extended or MOUNTS <= fps.keys(), 'Missing corner mounting holes')
-    original = footprints(source(SOURCE_BOARD))
+    require(not (extended or rectangular) or MOUNTS <= fps.keys(), 'Missing corner mounting holes')
     require(CONNECTORS <= fps.keys(), f"Missing connectors: {sorted(CONNECTORS - fps.keys())}")
-    for ref in sorted(CONNECTORS):
-        expected, actual = footprint_pose(original[ref]), footprint_pose(fps[ref])
-        layer = dict(children(fps[ref]))["layer"]
-        require(actual == expected and layer == f'(layer "{expected[3]}.Cu")',
-                f"Connector {ref} pose {(actual[:3], layer)} differs from original {expected}")
+    if not rectangular:
+        original = footprints(source(SOURCE_BOARD))
+        for ref in sorted(CONNECTORS):
+            expected, actual = footprint_pose(original[ref]), footprint_pose(fps[ref])
+            layer = dict(children(fps[ref]))["layer"]
+            require(actual == expected and layer == f'(layer "{expected[3]}.Cu")',
+                    f"Connector {ref} pose {(actual[:3], layer)} differs from original {expected}")
     require(TALL <= fps.keys(), "Missing tall components")
     geometry = {ref: envelope(ref, item) for ref, item in fps.items() if ref not in MOUNTS}
-    mechanical = mount_geometry(board, fps, geometry) if extended else None
+    mechanical = mount_geometry(board, fps, geometry, rectangular=rectangular) if extended else None
     require(all(geometry[ref][0] == 'F' for ref in TALL), "Tall parts must face physical TOP/F.Cu")
-    reviewed = {ref for ref in geometry if ref[0].isdigit()} | {BUFFER, DECOUPLER, "J3"}
+    reviewed = geometry.keys() if rectangular else {ref for ref in geometry if ref[0].isdigit()} | {BUFFER, DECOUPLER, "J3"}
     pairs, tall_pairs, tail_pairs = [], [], []
     for a, b in combinations(sorted(geometry), 2):
         if not {a, b} & reviewed:
@@ -304,7 +329,10 @@ def measure(board):
     antenna = bounds(tuple(map(float, coords.split())) for coords in re.findall(r'\(xy ([^)]+)\)', area))
     antenna_gaps = [(gap(box, antenna), ref, "U1 antenna") for ref, (_, box, _, _, _) in geometry.items()
                     if ref != "U1"]
-    # The unchanged edge-interface angles define the cable directions. Reserve a straight
+    if rectangular:
+        antenna_gaps.extend((gap(tail, antenna), ref, 'U1 antenna')
+                            for ref, (_, _, tails, _, _) in geometry.items() if ref != 'U1' for tail in tails)
+    # The installed edge-interface angles define the cable directions. Reserve a straight
     # 12 mm strip from each outside-most mating tip; this is not a bend-radius test.
     cables = []
     for ref in ENTRY_AXES:
@@ -313,8 +341,9 @@ def measure(board):
                       if other != ref and side == "F")
     centroids = {ref: row[4] for ref, row in geometry.items()}
     fan_headers = {ch + ref for ch in DC_PWM + PWM_ONLY for ref in ("J1", "J2")}
-    outline_gaps = (extended_edge_gaps(edge_segments(board), geometry, reviewed - fan_headers) if extended
-                    else board_edge_gaps(board, geometry, reviewed - fan_headers))
+    edge_reviewed = reviewed - (CONNECTORS if rectangular else fan_headers)
+    outline_gaps = (extended_edge_gaps(edge_segments(board), geometry, edge_reviewed) if extended
+                    else board_edge_gaps(board, geometry, edge_reviewed))
     metrics = {"placement": shortest(pairs), "tall": shortest(tall_pairs),
                "opposite_side_through_hole": shortest(tail_pairs), "antenna": shortest(antenna_gaps),
                "entry": shortest(cables), "edge_setback": shortest(outline_gaps)}
@@ -331,6 +360,15 @@ def measure(board):
         stats['mechanical'] = mechanical
         stats['cap_to_fan_pad_mm'] = {ch: round(dist(centroids[ch+'C2']['1'], centroids[ch+'J1']['2']), 4)
                                       for ch in DC_PWM}
+    if rectangular:
+        del stats['fixed_connectors']
+        stats['rows'] = {}
+        for part in ('L1', 'C2', 'JP1'):
+            poses = [footprint_pose(fps[ch+part]) for ch in DC_PWM]
+            require(len({pose[1:] for pose in poses}) == 1 and
+                    all(b[0]-a[0] == Decimal('24.20') for a, b in pairwise(poses)),
+                    f'{part} needs a straight 24.20 mm pitch row with common angle')
+            stats['rows'][part] = [tuple(map(float, pose[:3])) for pose in poses]
     return stats
 
 
@@ -400,14 +438,15 @@ def mating_svg(board, mechanical):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pcb", nargs="?", type=Path, default=LC25 / "mixed-4x4" / SOURCE_BOARD)
+    parser.add_argument('--rectangular', action='store_true', help='Audit the explicitly movable-port rectangular variant')
     parser.add_argument('--mating-svg', type=Path, help='Plot the extended board and its fixed connector entry limits')
     args = parser.parse_args()
     board = args.pcb.read_text()
-    stats = measure(board)
+    stats = measure(board, rectangular=args.rectangular)
     print(json.dumps(stats, indent=2))
     verify_clearance(stats)
     if args.mating_svg:
-        require('mechanical' in stats, 'An extended board is required to plot mating geometry')
+        require('mechanical' in stats and not args.rectangular, 'The ears board is required to plot mating geometry')
         args.mating_svg.write_text(mating_svg(board, stats['mechanical']))
 
 

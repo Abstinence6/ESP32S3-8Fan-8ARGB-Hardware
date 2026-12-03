@@ -16,6 +16,7 @@ LC25 = Path(__file__).resolve().parent
 SOURCE_BOARD = "NotOnlyFans.kicad_pcb"
 SOURCE_SCH = "FanARGB_Channel_LC.kicad_sch"
 EXTENDED_DIR = LC25 / "mixed-4x4-extended"
+RECTANGULAR_DIR = LC25 / "mixed-4x4-rectangular"
 MOUNT_RULES = '''(version 1)
 (rule "M3 mounting copper pad clearance"
     (condition "A.Type == 'Pad' && A.Pad_Type != 'NPTH, mechanical' && A.intersectsArea('H? M3 hardware clearance')")
@@ -486,6 +487,69 @@ def build_extended(compact):
     return board[:-2] + '\t' + '\n\t'.join(extra) + '\n)\n'
 
 
+def build_rectangular(extended):
+    """Replace the ear outline and place the interfaces at the new straight edges."""
+    outline = [pos(row) for row in ('90.4011 70.0786', '206.6011 70.0786',
+                                   '206.6011 139.9286', '90.4011 139.9286')]
+    board = replace_once(extended, 'LC25 4+4 EXTENDED M3 - UNROUTED - NOT FOR FABRICATION',
+                         'LC25 4+4 RECTANGULAR M3 - UNROUTED - NOT FOR FABRICATION')
+    for kind, expr in children(extended):
+        if kind == 'gr_line' and '(layer "Edge.Cuts")' in expr:
+            board = replace_once(board, '\n\t' + expr, '')
+    edges = [f'(gr_line (start {x} {y}) (end {u} {v}) (stroke (width 0.05) (type solid))'
+             f' (layer "Edge.Cuts") (uuid "{uid(f"rectangular/edge/{i}")}"))'
+             for i, ((x, y), (u, v)) in enumerate(zip(outline, outline[1:] + outline[:1]))]
+    board = board[:-2] + '\t' + '\n\t'.join(edges) + '\n)\n'
+
+    # Nominal mating planes are 0.10 mm inboard; drill rows are not the datum.
+    poses = {ref: pos(row) for ref, row in {
+        'J1': '101.2511 98.5 -90', 'J2': '196.6011 91 0',
+        'J3': '200.2511 118 90', 'J4': '206.2511 104.75 90',
+    }.items()}
+    for channels, y, fan_angle, rgb_angle, rgb_dx in (
+            (DC_PWM, '129.9286', -90, 0, '11.945'),
+            (PWM_ONLY, '80.0786', 90, 180, '12.405')):
+        for index, ch in enumerate(channels):
+            x = Decimal('105.8886') + index * Decimal('24.35')
+            poses[ch+'J1'] = (x, Decimal(y), Decimal(fan_angle))
+            poses[ch+'J2'] = (x + Decimal(rgb_dx), Decimal(y), Decimal(rgb_angle))
+
+    existing = footprints(extended)
+    # Replicate the FAN2 cell at the LC row's 24.20 mm pitch, keeping B.Cu parts on B.Cu.
+    for ref, item in existing.items():
+        if not ref.startswith('2') or ref in CONNECTORS:
+            continue
+        part = ref[1:]
+        x, y, angle, _ = footprint_pose(item)
+        if part == 'C1':  # Keep the repeated backside row clear of the new connector tails.
+            x += Decimal('0.40')
+        for index, ch in enumerate(DC_PWM):
+            poses[ch+part] = (x + (index-1)*Decimal('24.20'), y, angle)
+    del poses['3SJ1']  # Leave the original FAN3 pad bridge clear of the ESP32 antenna.
+    poses.update({ref: pos(row) for ref, row in {
+        '1R1': '121.4 115.4 0', 'SW1': '119.4681 105.0036 90', 'D1': '189.0511 105.0286 180',
+    }.items()})
+    for ref, pose in poses.items():
+        old = existing[ref]
+        if pose != footprint_pose(old)[:3]:
+            board = replace_once(board, old, move_footprint(old, *pose, fab_ref=False))
+
+    for kind, expr in children(board):
+        if kind != 'gr_text' or '(layer "F.SilkS")' not in expr:
+            continue
+        label = field(expr, kind)
+        at = {'PC': '197.9 84.7 0', 'USB-C': '200.8 98.1 0', 'TEMP': '200.5 123.0 0',
+              'SATA': '104.6 96.5 90', 'SATA IN': '104.6 107.0 90'}.get(label)
+        if label in {f'FAN{ch}' for ch in DC_PWM + PWM_ONLY}:
+            ch = label[-1]
+            x, _, _ = poses[ch+'J1']
+            at = (f'{x + Decimal("5.6")} 134.75 90' if ch in DC_PWM
+                  else f'{x + 3} 84.55 0')
+        if at:
+            board = replace_once(board, expr, re.sub(r'\(at [^)]+\)', f'(at {at})', expr, count=1))
+    return board
+
+
 def pin_locations(symbols, libraries):
     pins = {}
     for ref, symbol in symbols.items():
@@ -768,21 +832,26 @@ def build(netlists):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--extended", action="store_true", help="Generate the separate mechanical PCB only")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--extended", action="store_true", help="Generate the separate ears PCB only")
+    variant.add_argument("--rectangular", action="store_true", help="Generate the separate rectangular PCB only")
     parser.add_argument("--check", action="store_true", help="Verify existing outputs instead of writing them")
     parser.add_argument("--netlists", nargs=2, type=Path, metavar=("DC_PWM_XML", "PWM_ONLY_XML"),
                         help="Also verify independently exported KiCad XML for each schematic against the PCB")
     args = parser.parse_args()
-    out = args.out or (EXTENDED_DIR if args.extended else LC25 / "mixed-4x4")
-    require(out.resolve() != LC25 and out.resolve() != (LC25 / "mixed-4x4" if args.extended else EXTENDED_DIR),
-            "Refusing to overwrite the baseline LC25 sources")
+    compact_dir = LC25 / "mixed-4x4"
+    default = RECTANGULAR_DIR if args.rectangular else EXTENDED_DIR if args.extended else compact_dir
+    out = args.out or default
+    require(out.resolve() not in {LC25, compact_dir, EXTENDED_DIR, RECTANGULAR_DIR} - {default},
+            "Refusing to overwrite another LC25 variant's sources")
     artifacts, report = build(args.netlists)
-    if args.extended:
+    if args.extended or args.rectangular:
         compact = artifacts[SOURCE_BOARD]
         extended = build_extended(compact)
         before, after = map(footprints, (compact, extended))
         require(all(after[ref] == before[ref] for ref in CONNECTORS), "Connector overlay changed")
-        artifacts = {SOURCE_BOARD: extended, "NotOnlyFans.kicad_dru": MOUNT_RULES}
+        artifacts = {SOURCE_BOARD: build_rectangular(extended) if args.rectangular else extended,
+                     "NotOnlyFans.kicad_dru": MOUNT_RULES}
     if not args.check:
         out.mkdir(parents=True, exist_ok=True)
     for name, text in artifacts.items():
@@ -792,7 +861,7 @@ def main():
         else:
             output.write_bytes(text.encode())
     counts = report["variant_counts"]
-    if args.extended:
+    if args.extended or args.rectangular:
         counts = {**counts, "footprints": counts["footprints"] + 4,
                   "pads_including_mechanical": counts["pads_including_mechanical"] + 4}
     print(json.dumps(counts))
