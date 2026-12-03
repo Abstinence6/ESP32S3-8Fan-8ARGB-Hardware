@@ -212,15 +212,14 @@ def at_coords(expr):
 # Each row is dx from the channel's legacy fan header, board y, and KiCad
 # angle. The connector anchors are fixed on a 24.2 mm pitch.
 DC_LAYOUT = """
-L1      3.1489    121.9  -90
-C2     -8.8511    123.5    0
-JP1   -10.5511    117.1    0
-R15      15.95    126.4  180
-R1       17.85    116.1    0
+L1      2.7989    121.9  -90
+C2     -9.2011    120.2    0
+R15    13.9989    135.6  180
+R1       17.85   115.55    0
 SJ1        6.8   114.65    0
-Q1        8.75   121.05    0
-D1        7.45   126.25  180
-C7         1.5    125.8   90
+Q1         8.4   121.05    0
+D1         7.1   126.25  180
+C7        1.15    125.8   90
 U2        1.55   111.35  180
 R4           8   115.35  180
 C4        2.25    108.4    0
@@ -230,8 +229,8 @@ R2        -4.5    116.9   90
 R3        -3.5   119.35    0
 R5        -1.1    114.4    0
 R14       12.4   114.97    0
-D2        -1.5   125.55   90
-D5       -6.55    122.1    0
+D2          -2   125.55   90
+D5        -7.1    122.1    0
 C6         6.5    132.8    0
 C1        5.65    130.4   90
 U1       -4.15    111.2   90
@@ -249,14 +248,13 @@ R13       0.05    116.2    0
 D3        -6.3   110.65   90
 D4        -2.6   104.45    0
 """
-# Repack the DC power stages around the fixed SATA, module and temperature port.
-# The PWM-only bank and the non-overridden DC parts remain exact translations.
+# FAN2–4 share the straight inductor/capacitor rows; FAN1's LC pair stays
+# above the switch. The four JP1s have an independent straight 25.78 mm pitch.
+DC_JUMPER_X, DC_JUMPER_Y, DC_JUMPER_PITCH = pos("118.32 126.25 25.78")
 DC_LAYOUT_OVERRIDES = """
 1L1    21.8489     92.4  -90
 1C2     9.8489       92    0
-1JP1         0   125.75    0
-1R15     15.35    126.4  180
-1R1       9.35    116.1    0
+1R1     8.3489    116.1    0
 1SJ1       7.1    117.3    0
 1Q1    23.0989       99   90
 1D1    28.0989    98.75  -90
@@ -269,9 +267,6 @@ DC_LAYOUT_OVERRIDES = """
 1D2       16.3    106.1   90
 1D5       -3.4    122.6    0
 3SJ1      11.8    114.7    0
-4L1     2.7989   121.55  -90
-4C2    -9.2011    123.5    0
-4R15      15.5    126.4  180
 4R1      15.55   112.45    0
 4SJ1      8.15    114.3    0
 4Q1       7.65   121.15    0
@@ -360,7 +355,9 @@ def apply_placement(board, baseline):
         entries = [row.split() for row in table.strip().splitlines()]
         require(len(entries) == len({ref for ref, *_ in entries}), f"Duplicate placement row in FAN{group}")
         for ch in group:
-            require({r for r in baseline.keys() - CONNECTORS if r.startswith(ch)} == {ch + ref for ref, *_ in entries},
+            separate = {ch + "JP1"} if ch in DC_PWM else set()
+            require({r for r in baseline.keys() - CONNECTORS - separate if r.startswith(ch)}
+                    == {ch + ref for ref, *_ in entries},
                     f"Placement template does not cover FAN{ch}")
             origin, *_ = footprint_pose(baseline[ch + "J1"])
             for ref, dx, y, a in entries:
@@ -370,6 +367,8 @@ def apply_placement(board, baseline):
         require(ref in poses and ref[0] in DC_PWM, f"Invalid DC placement override: {ref}")
         origin, *_ = footprint_pose(baseline[ref[0] + "J1"])
         poses[ref] = (origin + Decimal(dx), Decimal(y), Decimal(a))
+    for index, ch in enumerate(DC_PWM):
+        poses[ch + "JP1"] = (DC_JUMPER_X + index * DC_JUMPER_PITCH, DC_JUMPER_Y, Decimal(0))
     poses.update({BUFFER: pos("142.4511 89.35 0"),
                   DECOUPLER: pos("146.2 85.35 0")})
     require(poses.keys().isdisjoint(CONNECTORS), "Connector placements must remain unchanged")
@@ -382,6 +381,12 @@ def apply_placement(board, baseline):
             new = replace_once(new, reference, re.sub(r'\(at [^)]+\)', '(at 0 3.65 0)', reference, count=1))
         require(pads(new) == pads(old), f"Placement changed numbered nets of {ref}")
         board = replace_once(board, old, new)
+
+    # Keep the R9 annotation accessible without printing under 4L1 or 4SJ1.
+    r9 = baseline["R9"]
+    reference = next(g for kind, g in children(r9) if kind == "property" and field(g, "property") == "Reference")
+    new_reference = replace_once(reference, '(layer "F.SilkS")', '(layer "F.Fab")')
+    board = replace_once(board, r9, replace_once(r9, reference, new_reference))
 
     for kind, g in children(board):
         if kind != "gr_text":
@@ -399,7 +404,7 @@ def apply_placement(board, baseline):
         elif label == "1-8SJ1 UNDER U2":
             new = g.replace(label, "SJ1 IS LOCAL TO EACH FAN CHANNEL")
         elif label == "TEMP IN":
-            new = re.sub(r'\(at [^)]+\)', '(at 195.730085 125.18643 90)', g, count=1)
+            new = re.sub(r'\(at [^)]+\)', '(at 194.55 122.3 0)', g, count=1)
             new = new.replace('"TEMP IN"', '"TEMP"').replace('\t\t\t(justify left bottom)\n', '')
             new = new.replace('(size 0.9 0.9)', '(size 0.85 0.85)')
         elif label in {"TEMP", "4.7k", "100n", "220k", "330k"} and '(layer "F.SilkS")' in g:

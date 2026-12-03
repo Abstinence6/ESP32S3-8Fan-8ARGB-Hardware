@@ -44,10 +44,10 @@ class MixedPlacement(unittest.TestCase):
 
     def test_24_2_mm_pitch_and_translated_channel_parts(self):
         dc_exceptions = {
-            "1": set("C2 C4 C5 C7 D1 D2 D5 JP1 L1 Q1 R1 R14 R15 R4 SJ1 U2".split()),
+            "1": set("C2 C4 C5 C7 D1 D2 D5 JP1 L1 Q1 R1 R14 R4 SJ1 U2".split()),
             "2": set(),
-            "3": {"SJ1"},
-            "4": set("C2 C4 C7 D1 D2 D5 L1 Q1 Q4 R1 R14 R15 R4 SJ1 U2".split()),
+            "3": {"JP1", "SJ1"},
+            "4": set("C4 C7 D1 D2 D5 JP1 Q1 Q4 R1 R14 R4 SJ1 U2".split()),
         }
         for group, anchor, exceptions in ((mixed.DC_PWM, "2", dc_exceptions),
                                           (mixed.PWM_ONLY, "5", {})):
@@ -61,6 +61,20 @@ class MixedPlacement(unittest.TestCase):
                 for header in ("J1", "J2"):
                     self.assertEqual(pose(self.placed[ch + header])[0] - pose(self.placed[previous + header])[0],
                                      mixed.Decimal("24.2"), ch + header)
+
+    def test_visible_lc_and_jumper_rows(self):
+        rows = (
+            ("234", "L1", "133.15 157.35 181.55", "121.9", -90, "F"),
+            ("234", "C2", "121.15 145.35 169.55", "120.2", 0, "F"),
+            ("1234", "JP1", "118.32 144.10 169.88 195.66", "126.25", 0, "F"),
+            ("1234", "R15", "120.15 144.35 168.55 192.75", "135.6", 180, "B"),
+            ("1", "L1", "128", "92.4", -90, "F"),
+            ("1", "C2", "116", "92", 0, "F"),
+        )
+        for channels, part, xs, y, angle, side in rows:
+            with self.subTest(channels=channels, part=part):
+                self.assertEqual([pose(self.placed[ch + part]) for ch in channels],
+                                 [(x, mixed.Decimal(y), angle, f'(layer "{side}.Cu")') for x in mixed.pos(xs)])
 
     def test_saved_and_generated_connectors_match_original_footprints(self):
         refs = {ch + ref for ch in mixed.DC_PWM + mixed.PWM_ONLY for ref in ("J1", "J2")}
@@ -99,7 +113,12 @@ class MixedPlacement(unittest.TestCase):
             self.assertEqual([g for k, g in mixed.children(self.placed[ref]) if k in stable],
                              [g for k, g in mixed.children(self.legacy[ref]) if k in stable], ref)
             if not ref[0].isdigit() and ref not in {"U7", "C11"}:
-                self.assertEqual(self.placed[ref], self.legacy[ref], ref)
+                expected = self.legacy[ref]
+                if ref == "R9":  # Only a reference annotation is allowed to change on this fixed footprint.
+                    label = next(s for k, s in mixed.children(expected) if k == "property"
+                                 and mixed.field(s, k) == "Reference")
+                    expected = mixed.replace_once(expected, label, label.replace('(layer "F.SilkS")', '(layer "F.Fab")'))
+                self.assertEqual(self.placed[ref], expected, ref)
         for board in (self.legacy_board, self.board):
             self.assertFalse({k for k, _ in mixed.children(board)} & {"segment", "arc", "via", "zone"})
         stable_board_objects = lambda board: [s for k, s in mixed.children(board) if k not in {"footprint", "gr_text"}]

@@ -1728,7 +1728,7 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "218a06e7-edee-47fb-8fd6-fcd3d2d6d8bf") (at 169.5500 123.5 0)
+	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "218a06e7-edee-47fb-8fd6-fcd3d2d6d8bf") (at 169.5500 120.2 0)
  (property "Reference" "4C2" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-000000000166") (effects (font (size 0.8 0.8) (thickness 0.12)) ))
  (property "Value" "47u/35V EEE-FK1V470P" (at 0 -4.2 0) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000167") (effects (font (size 1 1) (thickness 0.15)) ))
  (attr smd)
@@ -2331,7 +2331,7 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "2ec4705a-7433-400e-a1f1-684e049c8795") (at 145.7000 123.5 0)
+	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "2ec4705a-7433-400e-a1f1-684e049c8795") (at 145.3500 120.2 0)
  (property "Reference" "3C2" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000ef") (effects (font (size 0.8 0.8) (thickness 0.12)) ))
  (property "Value" "47u/35V EEE-FK1V470P" (at 0 -4.2 0) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-0000000000f0") (effects (font (size 1 1) (thickness 0.15)) ))
  (attr smd)
@@ -2347,7 +2347,7 @@
  (pad "1" smd roundrect (at 2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "3FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-0000000000fa"))
 (pad "2" smd roundrect (at -2.7 0 0) (size 3.5 1.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000fb"))
  )
-	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "2ff8e04b-e4da-4211-8a29-7f6b30343287") (at 121.5000 123.5 0)
+	(footprint "Capacitor_SMD:CP_Elec_6.3x5.8" (layer "F.Cu") (uuid "2ff8e04b-e4da-4211-8a29-7f6b30343287") (at 121.1500 120.2 0)
  (property "Reference" "2C2" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-000000000078") (effects (font (size 0.8 0.8) (thickness 0.12)) ))
  (property "Value" "47u/35V EEE-FK1V470P" (at 0 -4.2 0) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000079") (effects (font (size 1 1) (thickness 0.15)) ))
  (attr smd)
@@ -3106,7 +3106,7 @@
 		(property "Reference" "R9"
 			(at -0 1.860952 0)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "95136da3-22f3-4a5c-88a4-88404123621b")
 			(effects (font (size 0.8 0.8) (thickness 0.12)))
 		)
@@ -3326,7 +3326,7 @@
 	(footprint "NOF_JP_2P_254"
 		(layer "F.Cu")
 		(uuid "3c3f78a1-5aab-4eca-ad42-e7d4aa976405")
-		(at 168.2000 117.1 0)
+		(at 195.66 126.25 0)
 		(property "Reference" "4JP1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -3415,7 +3415,7 @@
 	(footprint "NOF_JP_2P_254"
 		(layer "F.Cu")
 		(uuid "47d1bcb9-4500-4a05-bd65-7a739c8cb953")
-		(at 119.8000 117.1 0)
+		(at 144.10 126.25 0)
 		(property "Reference" "2JP1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -5901,7 +5901,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "60db5b6d-de1c-4f61-9c54-aa8e9746472c")
-		(at 172.4011 116.1 0)
+		(at 172.4011 115.55 0)
 		(property "Reference" "3R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -6871,7 +6871,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "6f799f83-d290-489f-8a1c-7bde418761e3")
-		(at 115.5011 116.1 0)
+		(at 114.5000 116.1 0)
 		(property "Reference" "1R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -8884,7 +8884,7 @@
 	(footprint "NOF_JP_2P_254"
 		(layer "F.Cu")
 		(uuid "a623f3ee-92a1-491b-a37b-1b3add5b4624")
-		(at 106.1511 125.75 0)
+		(at 118.32 126.25 0)
 		(property "Reference" "1JP1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -9804,7 +9804,7 @@
 	(footprint "standard:CH0603R"
 		(layer "F.Cu")
 		(uuid "b73d3a3a-5048-4221-a326-3a9845e5a1bd")
-		(at 148.2011 116.1 0)
+		(at 148.2011 115.55 0)
 		(property "Reference" "2R1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -11656,7 +11656,7 @@
 	(footprint "NOF_JP_2P_254"
 		(layer "F.Cu")
 		(uuid "d38de84c-cf49-4cb3-b293-7e0f50093467")
-		(at 144.0000 117.1 0)
+		(at 169.88 126.25 0)
 		(property "Reference" "3JP1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -13198,7 +13198,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "060a7d65-4520-44b3-913d-122b1e83119b")
-		(at 128.8511 125.55 90)
+		(at 128.3511 125.55 90)
 		(property "Reference" "2D2"
 			(at 0 0 0)
 			(unlocked yes)
@@ -15424,7 +15424,7 @@
 	(footprint "FanARGB_Parts:DMP6023LSS_SO8"
 		(layer "B.Cu")
 		(uuid "17b2b582-0d3a-4a3a-a338-e29318d95b0d")
-		(at 139.1011 121.05 0)
+		(at 138.7511 121.05 0)
 		(property "Reference" "2Q1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -19028,7 +19028,7 @@
 	(footprint "FanARGB_Parts:D_SOD123_DIODESINC"
 		(layer "B.Cu")
 		(uuid "4225bc1d-2db4-4db6-8a48-feee01946383")
-		(at 153.0511 125.55 90)
+		(at 152.5511 125.55 90)
 		(property "Reference" "3D2"
 			(at 0 0 0)
 			(unlocked yes)
@@ -24357,7 +24357,7 @@
 	(footprint "FanARGB_Parts:B340ALS_DIODES_SMA"
 		(layer "B.Cu")
 		(uuid "7cd3b150-c927-4838-95e7-75c6f1a22ad7")
-		(at 162.0011 126.25 180)
+		(at 161.6511 126.25 180)
 		(property "Reference" "3D1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -26116,7 +26116,7 @@
 	(footprint "FanARGB_Parts:B340ALS_DIODES_SMA"
 		(layer "B.Cu")
 		(uuid "89cdb183-a4db-425b-ae48-bdad61f5fc1d")
-		(at 137.8011 126.25 180)
+		(at 137.4511 126.25 180)
 		(property "Reference" "2D1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -26354,7 +26354,7 @@
 	(footprint "FanARGB_Parts:DMP6023LSS_SO8"
 		(layer "B.Cu")
 		(uuid "918f6a98-d70c-422c-9242-ab99d24e4367")
-		(at 163.3011 121.05 0)
+		(at 162.9511 121.05 0)
 		(property "Reference" "3Q1"
 			(at 0 0 0)
 			(unlocked yes)
@@ -36591,7 +36591,7 @@
 		(effects (font (size 1.0 1.0) (thickness 0.15)))
 	)
 	(gr_text "TEMP"
-		(at 195.730085 125.18643 90)
+		(at 194.55 122.3 0)
 		(layer "F.SilkS")
 		(uuid "dfed384f-d000-4609-a3aa-056944763ce9")
 		(effects
@@ -84045,7 +84045,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-00000000005f"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "1GATE") (uuid "ac250000-7d25-4a00-8000-000000000060"))
  )
-(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000061") (at 121.5011 126.4 180)
+(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000061") (at 120.1500 135.6 180)
  (property "Reference" "1R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000062") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "0R / DNP bypass" (at 0 -2.6 180) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000063") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd dnp)
@@ -84173,7 +84173,7 @@
 			)
 		)
 	)
-(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-000000000085") (at 133.5000 121.9 -90)
+(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-000000000085") (at 133.1500 121.9 -90)
  (property "Reference" "2L1" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-000000000086") (effects (font (size 0.8 0.8) (thickness 0.12))))
  (property "Value" "680uH MSS1210-684KED" (at 0 7.15 -90) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000087") (effects (font (size 1 1) (thickness 0.15))))
  (attr smd)
@@ -84240,7 +84240,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-0000000000bc"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-0000000000bd"))
  )
-(footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000be") (at 131.8511 125.8 90)
+(footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000be") (at 131.5011 125.8 90)
  (property "Reference" "2C7" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000bf") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "10u / 25V X7R" (at 0 2.3 90) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-0000000000c0") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd)
@@ -84272,7 +84272,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000000d6"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "2GATE") (uuid "ac250000-7d25-4a00-8000-0000000000d7"))
  )
-(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000d8") (at 146.3011 126.4 180)
+(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000d8") (at 144.3500 135.6 180)
  (property "Reference" "2R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000d9") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "0R / DNP bypass" (at 0 -2.6 180) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-0000000000da") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd dnp)
@@ -84291,7 +84291,7 @@
 (footprint "FanARGB_Parts:B340ALS_DIODES_SMA"
 		(layer "B.Cu")
 		(uuid "ac250000-7d25-4a00-8000-0000000000e5")
-		(at 123.8011 122.1 0)
+		(at 123.2511 122.1 0)
 		(property "Reference" "2D5"
 			(at 0 0 0)
 			(unlocked yes)
@@ -84400,7 +84400,7 @@
 			)
 		)
 	)
-(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000fc") (at 157.7000 121.9 -90)
+(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-0000000000fc") (at 157.3500 121.9 -90)
  (property "Reference" "3L1" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-0000000000fd") (effects (font (size 0.8 0.8) (thickness 0.12))))
  (property "Value" "680uH MSS1210-684KED" (at 0 7.15 -90) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-0000000000fe") (effects (font (size 1 1) (thickness 0.15))))
  (attr smd)
@@ -84467,7 +84467,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3FAN_VOUT") (uuid "ac250000-7d25-4a00-8000-000000000133"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "GND") (uuid "ac250000-7d25-4a00-8000-000000000134"))
  )
-(footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000135") (at 156.0511 125.8 90)
+(footprint "Capacitor_SMD:C_1210_3225Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-000000000135") (at 155.7011 125.8 90)
  (property "Reference" "3C7" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000136") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "10u / 25V X7R" (at 0 2.3 90) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000137") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd)
@@ -84499,7 +84499,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-00000000014d"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "3GATE") (uuid "ac250000-7d25-4a00-8000-00000000014e"))
  )
-(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000014f") (at 170.5011 126.4 180)
+(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-00000000014f") (at 168.5500 135.6 180)
  (property "Reference" "3R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-000000000150") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "0R / DNP bypass" (at 0 -2.6 180) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000151") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd dnp)
@@ -84518,7 +84518,7 @@
 (footprint "FanARGB_Parts:B340ALS_DIODES_SMA"
 		(layer "B.Cu")
 		(uuid "ac250000-7d25-4a00-8000-00000000015c")
-		(at 148.0011 122.1 0)
+		(at 147.4511 122.1 0)
 		(property "Reference" "3D5"
 			(at 0 0 0)
 			(unlocked yes)
@@ -84627,7 +84627,7 @@
 			)
 		)
 	)
-(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-000000000173") (at 181.5500 121.55 -90)
+(footprint "NOF_LC:L_Coilcraft_MSS1210" (layer "F.Cu") (uuid "ac250000-7d25-4a00-8000-000000000173") (at 181.5500 121.9 -90)
  (property "Reference" "4L1" (at 0 0 0) (layer "F.Fab") (uuid "ac250000-7d25-4a00-8000-000000000174") (effects (font (size 0.8 0.8) (thickness 0.12))))
  (property "Value" "680uH MSS1210-684KED" (at 0 7.15 -90) (layer "F.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-000000000175") (effects (font (size 1 1) (thickness 0.15))))
  (attr smd)
@@ -84726,7 +84726,7 @@
  (pad "1" smd roundrect (at 0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "+12V") (uuid "ac250000-7d25-4a00-8000-0000000001c4"))
 (pad "2" smd roundrect (at -0.825 0 0) (size 0.9 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.15) (net "4GATE") (uuid "ac250000-7d25-4a00-8000-0000000001c5"))
  )
-(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000001c6") (at 194.2511 126.4 180)
+(footprint "Resistor_SMD:R_2512_6332Metric" (layer "B.Cu") (uuid "ac250000-7d25-4a00-8000-0000000001c6") (at 192.7500 135.6 180)
  (property "Reference" "4R15" (at 0 0 0) (layer "B.Fab") (uuid "ac250000-7d25-4a00-8000-0000000001c7") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
  (property "Value" "0R / DNP bypass" (at 0 -2.6 180) (layer "B.Fab") (hide yes) (uuid "ac250000-7d25-4a00-8000-0000000001c8") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
  (attr smd dnp)
